@@ -49,11 +49,13 @@ out vec4 fragment;
 void main(){
  vec4 col=tint;
  uint layer=flags&63u;
+ // Compute derivatives on every invocation, before per-material branches.
+ vec2 dx=dFdx(texUV),dy=dFdy(texUV);
  if(layer!=0u){
     vec2 st=texUV;
     if((flags&512u)!=0u)st.x=clamp(st.x,.001,.999);
     if((flags&1024u)!=0u)st.y=clamp(st.y,.001,.999);
-    vec4 image=texture(atlas,vec3(st,float(layer-1u)));
+    vec4 image=textureGrad(atlas,vec3(st,float(layer-1u)),dx,dy);
     col=(flags&256u)!=0u?image:col*image;
  }
  fragment=vec4(mix(col.rgb,vec3(.05,.1,.15),fog),col.a);
@@ -79,11 +81,18 @@ async function renderer(){
  gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,32,24);
  gl.vertexAttribIPointer(4,1,gl.UNSIGNED_INT,32,28);
  gl.enable(gl.DEPTH_TEST);
+ gl.depthFunc(gl.LESS);
+ gl.disable(gl.DITHER);
  gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture());
  const paths=window.bundledTextures || await fetch('textures.json').then(response=>{
     if(!response.ok)throw Error('Could not load the texture list.');
     return response.json();
  });
+ // WebGL defaults to NEAREST_MIPMAP_LINEAR. Interpolate within each mip level too.
+ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.REPEAT);
  gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,512,512,paths.length);
  let count=0;
  await Promise.all(paths.map(async(path,i)=>{
@@ -94,6 +103,11 @@ async function renderer(){
     info.textContent='Loading textures · '+count+' / '+paths.length;
  }));
  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+ const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+ if(aniso){
+    const limit=gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+    gl.texParameterf(gl.TEXTURE_2D_ARRAY,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,limit));
+ }
  if(gl.getError()!==gl.NO_ERROR)throw Error('Unable to upload game textures.');
  return function draw(mod){
     const buffer=mod.HEAPU8.buffer;

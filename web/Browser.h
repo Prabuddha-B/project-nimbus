@@ -102,6 +102,10 @@ inline void glLightfv(unsigned id,unsigned k,const float* v){
 }
 inline void glClear(unsigned){
  using namespace web;vertices.clear();elements.clear();draws.clear();
+ // Do not inherit the last animated object's attributes on the next frame.
+ normal={0,0,1};color={1,1,1};emission={};alpha=1;spec=0;
+ uv[0]=uv[1]=0;tex=0;replaceTex=false;depth=true;additive=false;
+ enabled[GL_BLEND]=false;
  for(auto& l:light)l[3]=0;
 }
 inline void glBegin(unsigned k){web::kind=k;web::first=unsigned(web::vertices.size());}

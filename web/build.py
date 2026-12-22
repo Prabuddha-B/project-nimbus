@@ -25,6 +25,10 @@ for path in sorted(root.iterdir()):
         text = between(text, '// Helper function to draw text', '// Display Method', '')
         text = between(text, '// Show instructions', 'void reshape(', 'web::finish();\n}\n\n')
         text = text[:text.index('// A portable build')]
+    if path.name == 'Tower.cpp':
+        # The WebGL scene renders both sides. Drawing a second coincident
+        # surface with mirrored UVs causes competing samples along the folds.
+        text = between(text, '    // ---------- BACK SIDE', '    glBindTexture(GL_TEXTURE_2D, 0);', '')
     if path.name == 'Texture.cpp':
         # Keep the original IDs, load order and sampler settings.
         text = between(text, '    const auto* raw', '    // -------------------- Grass', '')
