@@ -1,53 +1,270 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Nimbus · Prabuddha Bandara</title>
-<meta name="description" content="A 3D Quidditch pursuit game in C++ and OpenGL. Explore gameplay screenshots, camera controls and the mathematics of flight.">
-<style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#071a18;color:#fff7de;font:16px/1.6 system-ui,sans-serif;--gold:#f6ce7d;--line:#ffffff24}a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--gold)}button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}button:focus-visible,a:focus-visible{outline:3px solid #ffda88;outline-offset:5px}.wrap{width:min(89%,1160px);margin:auto}header,nav,footer,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid var(--line);position:relative;z-index:1}nav,header,footer{font-size:14px}.brand{font:italic bold 27px Georgia;color:var(--gold)}small,.tag,figcaption{font:600 11px/1.6 monospace;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}.hero{position:relative;isolation:isolate;background:#0d302b;overflow:hidden}.hero>.scene{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#041412f5,transparent 87%),linear-gradient(#071a18a1,transparent 25%,transparent 65%,#071a18);z-index:-1}.intro{padding:clamp(72px,10vw,148px) 0 96px}h1,h2,h3{font-family:Georgia,serif;line-height:1.03;font-weight:400;margin:18px 0}h1{font-size:clamp(67px,9vw,140px);letter-spacing:-.06em}h1 em{color:var(--gold)}h2{font-size:clamp(37px,4vw,64px);letter-spacing:-.04em}h3{font-size:28px}p{color:#bdd1c8;max-width:52ch}.intro p{max-width:42ch;font-size:18px;color:#f0efe3}.actions{justify-content:start;margin-top:32px;font-size:14px;font-weight:600}.primary{background:var(--gold);color:#112622;padding:13px 23px;border-radius:5px}.primary:hover{background:#ffe5ad;color:#10221b}.tech{display:flex;gap:12px 34px;flex-wrap:wrap;padding:20px 0;border-block:1px solid var(--line);font:14px monospace;color:#c4d7cb}section{padding:70px 0;border-bottom:1px solid var(--line)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}figure{margin:0;background:#11332d;padding:5%;border:1px solid var(--line);border-radius:12px}figure svg{display:block;width:100%}.legend{display:flex;justify-content:space-between;font:12px monospace}.legend b{color:var(--gold)}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:25px 0}.tabs button,.arrow{border:1px solid #ffffff42;border-radius:40px;padding:8px 16px;font-size:14px}.tabs [aria-pressed=true]{background:var(--gold);color:#102620}.link{color:var(--gold);font:14px monospace}.panel{min-height:205px}.keys{display:grid;grid-template-columns:1fr 1fr;gap:0 6%}.key{display:flex;text-align:left;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding:16px 0}.key span{min-width:94px}kbd{display:inline-block;font:14px monospace;background:#183931;border:1px solid #466259;border-bottom-width:3px;padding:5px 9px;border-radius:6px}.key[aria-pressed=true] kbd{background:var(--gold);color:#071a18}#hint{min-height:55px;color:var(--gold)}footer{padding:36px 0 52px;color:#c4d7cb}footer a{margin-left:14px}.shot{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#04110f;border-radius:10px;margin:25px 0 14px}@media(max-width:760px){.grid,.keys{grid-template-columns:1fr;gap:0}.grid figure{margin-top:20px}section{padding:45px 0}nav{gap:14px;font-size:13px}.hero:after{background:linear-gradient(90deg,#041412c9,#04141242),linear-gradient(transparent,#071a18)}.intro{padding:95px 0 65px}.brand{font-size:23px}header{gap:10px}footer a{margin:0 12px 0 0}.panel{min-height:0}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.hero>.scene{width:83%;left:auto;object-position:50% 66%;mask-image:linear-gradient(90deg,transparent,#000 40%)}.hero:after{background:linear-gradient(90deg,#041412 0%,#041412de 31%,transparent 75%),linear-gradient(#061817a1,transparent 37%,transparent 68%,#071a18)}.shot{aspect-ratio:620/390;object-fit:cover}.show{display:grid;grid-template-columns:1fr 1.55fr;gap:6%;align-items:center}.show button{display:block;text-align:left;border-bottom:1px solid var(--line);width:100%;padding:17px 0}.show button[aria-pressed=true]{color:var(--gold)}.show button span{font:12px monospace;margin-right:18px}.show p{font-size:14px;margin:0}.show img{margin:0 0 12px}.hero .wrap{position:relative}.brand{letter-spacing:-1px} @media(max-width:760px){.show{grid-template-columns:1fr;gap:25px}.hero>.scene{width:100%;height:54%;top:auto;bottom:0;mask-image:linear-gradient(transparent,#000 30%)}.hero{background:#071a18}.hero:after{background:linear-gradient(transparent 75%,#071a18)}.intro{padding:48px 0 245px}.intro p{font-size:16px}.intro h1{font-size:clamp(54px,14vw,84px)}.actions{margin-top:20px}.intro br{display:none}.show button{padding:10px 0}}
-</style></head><body>
-<div class="hero"><img class="scene" src="view0.jpg" alt="">
-<div class="wrap"><header><a class="brand" href="#">Nimbus</a><nav><a href="#views">Gallery</a><a href="#build">Engineering</a><a href="#keys">Controls</a></nav></header>
-<div class="intro"><small>CSC3081 &nbsp; / &nbsp; Computer graphics</small>
-<h1>Project <br><em>Nimbus</em></h1>
-<p>A 3D Quidditch game built in C++ and OpenGL. Steer through the stadium and catch the Golden Snitch before it slips away.</p>
-<div class="actions"><a class="primary" href="#views">View gameplay ↓</a><a href="https://github.com/Prabuddha-B/project-nimbus">Source code ↗</a></div></div></div></div>
-<main class="wrap"><div class="tech"><small>Built with</small> C++ <span>OpenGL</span><span>GLUT</span><span>SOIL2</span></div>
-<section id="views" class="show"><div><small>01 / Gameplay gallery</small><h2>Inside the stadium</h2>
-<button aria-pressed="true" data-img="3"><span>01</span>Chase camera</button>
-<button aria-pressed="false" data-img="8"><span>02</span>Behind the hoops</button>
-<button aria-pressed="false" data-img="0"><span>03</span>Night flight</button></div>
-<div><img class="shot" id="shot" src="view3.jpg" alt="The player closes in on the Snitch above the centre circle."><p id="caption" aria-live="polite">The player closes in on the Snitch above the centre circle.</p></div></section>
-<section id="build" class="grid"><div><small>02 / Engineering</small><h2>How the chase works</h2>
-<div class="tabs"><button aria-pressed="true">Pursuit AI</button><button aria-pressed="false">Flight</button><button aria-pressed="false">Rendering</button></div>
-<div class="panel" aria-live="polite"><h3 id="topic">A target that fights back</h3><p id="detail">The Snitch weaves between random waypoints. Get within 15 units and it steers away. Close the gap to under 2.5 units to win.</p><a id="source" class="link" href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Snitch.cpp">Snitch.cpp ↗</a></div></div>
-<figure>
-<figcaption class="legend"><span>Pitch study &nbsp; / &nbsp; 01</span><b>Top view</b></figcaption>
-<svg viewBox="0 0 460 390" role="img" aria-label="Illustrative overhead pitch diagram showing a player approaching a weaving target inside an elliptical boundary.">
-<defs><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#729988" opacity=".18" fill="none"/></pattern></defs>
-<rect width="460" height="390" fill="url(#grid)"/>
-<g transform="rotate(-26 230 195)" fill="none" stroke="#acd3b7">
-<ellipse cx="230" cy="195" rx="233" ry="128" stroke-width="13" stroke-dasharray="2 6" opacity=".43"/>
-<ellipse cx="230" cy="195" rx="211" ry="102" fill="#205444" stroke-width="2"/>
-<path d="M230 93V297M76 126V264M384 126V264" opacity=".6"/>
-<circle cx="230" cy="195" r="42"/><circle cx="230" cy="195" r="4"/>
-<g stroke="#ffcf68" stroke-width="3"><circle cx="51" cy="195" r="9"/><circle cx="55" cy="168" r="6"/><circle cx="55" cy="222" r="6"/><circle cx="409" cy="195" r="9"/><circle cx="405" cy="168" r="6"/><circle cx="405" cy="222" r="6"/></g>
-<path d="M101 219 Q160 261 215 214" stroke="#fffde6" stroke-width="3"/>
-<path d="M203 207L233 201L218 228L215 214Z" fill="#fffde6"/>
-<path d="M140 150C203 103 224 258 277 211S298 134 346 162" stroke="#ffcf68" stroke-width="3" stroke-dasharray="6 6"/>
-<circle cx="346" cy="162" r="20" stroke="#ffcf68" opacity=".6"/><circle cx="346" cy="162" r="8" fill="#ffcf68" stroke="none"/>
-</g></svg>
-<div class="legend"><span>▲ Player</span><b>● Snitch</b><span>Illustration</span></div>
-</figure></section>
-<section id="keys"><small>03 / Desktop controls</small><h2>Flight guide</h2><p>Select a key group to see how it works in the Windows game.</p><div class="keys"></div><div id="hint" aria-live="polite"></div></section></main>
-<footer class="wrap"><div>Prabuddha Bandara · University of Peradeniya</div><div><a href="https://github.com/Prabuddha-B">GitHub ↗</a><a href="https://www.linkedin.com/in/prabuddhabandara/">LinkedIn ↗</a></div></footer>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060e17">
+<title>Project Nimbus — The Golden Chase</title>
+<meta name="description" content="A cinematic journey through Project Nimbus, a 3D Quidditch game by Prabuddha Bandara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#060e17;--gold:#eec986;--ivory:#fff3d9;--hair:#f7ddb542;--title:Cinzel,Georgia,serif;--sans:'DM Sans',Arial,sans-serif;color-scheme:dark}
+body{background:var(--ink);color:var(--ivory);margin:0;font:16px/1.55 var(--sans)}
+a,button{color:inherit;text-decoration:none;cursor:pointer}button{border:0;background:none;padding:0;font:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.micro,nav,.cta,.number,summary{font:600 11px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.19em}
+.micro,.number{color:var(--gold)}header,.bar,nav,.row,.cta,.sound,footer,.seal,.choice{display:flex;align-items:center}
+header,.bar,footer{justify-content:space-between}
+header{position:fixed;inset:0 0 auto;z-index:8;padding:26px 4.5%;background:linear-gradient(#020913b5,transparent)}
+.seal{gap:12px;font:600 20px var(--title);letter-spacing:.16em}.seal svg{width:36px}
+nav{gap:30px}.sound{gap:9px;letter-spacing:inherit;text-transform:inherit;font:inherit}
+.sound i{width:2px;height:14px;background:var(--gold);transform:scaleY(.35)}.sound span{display:flex;align-items:center;gap:3px}.sound i:nth-child(even){height:23px;animation-delay:-.42s!important}.sound i:last-child{animation-delay:-.21s!important}
+.sound[aria-pressed=true] i{animation:pulse .7s ease infinite alternate}
+@keyframes pulse{to{transform:scaleY(1)}}
+nav a:hover,nav button:hover,footer a:hover,.choice:hover{color:var(--gold)}
+.progress{position:fixed;z-index:10;top:0;left:0;height:2px;background:var(--gold);width:100%;transform:scaleX(var(--p,0));transform-origin:left}
+.stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#071421}
+.art,.still,.haze,.shade,#dust{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art{object-position:center bottom}.still{opacity:0;filter:saturate(.8) contrast(1.08);transition:opacity 1s;object-position:55% 55%}
+.still.on{opacity:1}.haze{background:radial-gradient(ellipse at center,#ffe0a00d,transparent 57%),linear-gradient(transparent 68%,#030914e6)}
+.shade{background:linear-gradient(90deg,#030914f7 0%,#04101bb8 32%,transparent 85%),linear-gradient(#040b18a6,transparent 30%,#030914b0);opacity:0;transition:opacity .8s}
+.stage[data-scene="1"] .shade,.stage[data-scene="2"] .shade,.stage[data-scene="3"] .shade{opacity:1}
+.stage[data-scene="4"] .shade{opacity:1;background:#030a14db}
+#dust{opacity:.85}.stage[data-scene="2"] #dust,.stage[data-scene="3"] #dust{opacity:.25}
+main{position:relative}section{position:relative;min-height:135svh}
+.pin{min-height:100svh;position:sticky;top:0;display:flex;align-items:center;padding:110px 10%}
+#dusk{min-height:123svh}.hero{text-align:center;flex-direction:column;justify-content:center;padding:90px 5% 23vh}
+.orn{display:flex;gap:16px;align-items:center;justify-content:center}
+.orn:before,.orn:after{content:'';width:clamp(34px,7vw,112px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.orn:after{transform:rotate(180deg)}
+h1,h2,h3{font:500 clamp(48px,6.2vw,102px)/1.06 var(--title);margin:22px 0;text-wrap:balance}
+h1{font-size:clamp(60px,13.2vw,228px);letter-spacing:.065em;padding-left:.065em;line-height:1.05;margin:8px 0 0;background:linear-gradient(#fff9e6 15%,#ecc587 62%,#b58046 79%,#f5d69d 92%);color:transparent;background-clip:text;filter:drop-shadow(0 4px 24px #020715)}
+.hero .micro{letter-spacing:.48em;font-size:13px;color:#ffe5b5}
+.hero p{font:italic clamp(18px,1.8vw,28px) Georgia;letter-spacing:.025em;margin:10px 0 32px;text-shadow:0 2px 10px #000}
+.cta{display:inline-flex;gap:24px;background:linear-gradient(110deg,#f8dfaa,#deaf69);color:#161612;padding:16px 26px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:filter .25s,transform .25s}
+.cta:hover{filter:brightness(1.15);transform:translateY(-3px)}.cta span{font-size:17px;line-height:1}
+.bar{position:fixed;z-index:5;bottom:0;width:100%;padding:45px 4.5% 28px;background:linear-gradient(transparent,#020914cf);pointer-events:none}
+.bar a,.bar button{pointer-events:auto}.bar .micro{font-size:10px}.bar b{color:#fff6df;margin-right:16px}
+.rail{position:fixed;right:4.5%;top:50%;transform:translateY(-50%);z-index:6;display:grid;gap:5px}
+.rail a{width:28px;height:36px;display:grid;place-items:center}.rail a:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:1px solid #fff8}.rail a[aria-current=true]:after{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px #08111c,0 0 0 6px var(--gold)}
+.copy{max-width:730px;text-shadow:0 2px 28px #010a10}.copy p,.end p{max-width:39ch;font-size:clamp(17px,1.4vw,22px);color:#e1e6e4;margin:22px 0 34px}
+h2 em{color:var(--gold);font-family:Georgia,serif}.next{display:inline-flex;gap:18px;align-items:center;border-bottom:1px solid #eec98680;padding:10px 0}
+.end{min-height:100svh;text-align:center;display:grid;place-items:center;padding:120px 8%}.end p{margin:24px auto 34px}.row{gap:26px;justify-content:center;flex-wrap:wrap}
+footer{gap:20px;flex-wrap:wrap;position:relative;background:#030914;padding:44px 6% 105px;color:#bbcad1;font-size:14px}
+dialog{width:min(92%,850px);max-height:88svh;background:#091723;border:1px solid var(--hair);color:var(--ivory);padding:clamp(20px,4vw,50px);overscroll-behavior:contain}dialog::backdrop{background:#01070ddd;backdrop-filter:blur(9px)}body:has(dialog[open]){overflow:hidden}
+dialog h3{font-size:clamp(26px,4vw,42px)}dialog .row{justify-content:space-between}.close{font-size:28px;line-height:1}.choice{justify-content:space-between;padding:14px 0;border-top:1px solid var(--hair);width:100%}
+.archive{width:100%;height:min(45vh,410px);object-fit:contain;background:#020914;display:block;margin:12px 0}
+details{border-top:1px solid var(--hair);padding:16px 0}summary{cursor:pointer;color:var(--gold)}dl{display:grid;grid-template-columns:30% 1fr;gap:10px}dd{margin:0;color:#cfdbdb}dt{color:#ffe0a3}dialog p{color:#c1d0d4}dialog a{color:var(--gold)}
+@media(max-width:760px),(max-height:560px){
+header{padding:18px 5%}.seal{font-size:15px;gap:6px}.seal svg{width:27px}nav{gap:16px;font-size:10px}.sound strong,.navsrc,.bar .label{display:none}
+section,#dusk{min-height:100svh}.pin{position:relative;padding:95px 9% 100px 6%;align-items:flex-end}.hero{align-items:center;padding:100px 3% 25svh}
+h1{font-size:15.7vw}.hero .micro{font-size:11px}.rail{right:2%}.bar{padding:28px 5% 18px}.bar .micro{font-size:9px}
+h2{font-size:clamp(39px,9.6vw,64px)}.still{object-position:53% center}.shade{background:linear-gradient(#03091469,transparent 18%,#030914c9 54%,#030914 98%)}
+.copy p{font-size:16px;max-width:32ch}.art{width:100%;left:0}.hero p{max-width:26ch}.end{padding-inline:9%}footer{padding-bottom:85px}
+}
+@media(max-height:560px){.hero{padding:82px 0}h1{font-size:19vh}.hero p{margin:4px 0 14px}.pin{min-height:110vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pin{position:relative}section,#dusk{min-height:100svh}}
+</style>
+</head>
+<body>
+<div class="stage" data-scene="0" aria-hidden="true">
+<svg class="art" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#030b18"/><stop offset=".45" stop-color="#10273c"/><stop offset=".72" stop-color="#316370"/><stop offset=".91" stop-color="#d3a76d"/><stop offset="1" stop-color="#132332"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f8e4aa" stop-opacity=".34"/><stop offset="1" stop-color="#b4d7ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="light"><stop stop-color="#fff4c7"/><stop offset=".12" stop-color="#ffcb65" stop-opacity=".8"/><stop offset="1" stop-color="#ff962c" stop-opacity="0"/></radialGradient>
+<radialGradient id="grass"><stop stop-color="#4d8a77"/><stop offset="1" stop-color="#102e32"/></radialGradient>
+<pattern id="seats" width="19" height="11" patternUnits="userSpaceOnUse"><path stroke="#667476" stroke-width=".8" d="M0 0h19M0 5h19"/><path stroke="#f9c56f" stroke-width="1.8" d="M3 1h2m6 5h1"/></pattern>
+<pattern id="check" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#efdeab" fill-opacity=".3" d="M0 0h8v8H0zM8 8h8v8H8z"/></pattern>
+<g id="tower">
+<path d="M-25 0h50l-5 149h-40z" fill="currentColor"/><path d="M-25 0h50l-5 149h-40z" fill="url(#check)"/>
+<path d="M0 0h25l-5 149H0" fill="#010817" opacity=".53"/>
+<path d="M-28 3v-31h56V3zM-34-29L0-87l34 58z" fill="#071421" stroke="#c29457" stroke-width="1.7"/>
+<path d="M-30-31L0-87l-10 56z" fill="currentColor"/>
+<path d="M0-86v-40" stroke="#ebc78a" stroke-width="2"/><path d="M1-125q16-8 32 0t37 0l-20 8 15 9q-14 8-33 0t-31 0z" fill="currentColor"/>
+<path d="M-23-23h46v18h-46z" fill="#ffdc8b"/><path d="M-12-26v24M0-26v24M12-26v24" stroke="#322630" stroke-width="3"/>
+<circle cy="-15" r="70" fill="url(#light)" opacity=".52"/></g>
+<g id="spire" fill="#081627"><path d="M-13 0v-95h-4L0-155l17 60h-4V0z"/><path d="M-6-85v8m12-8v8M0-67v6m-6 9v8" stroke="#ffc772" stroke-width="3"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v960H0z"/>
+<g id="stars"></g>
+<circle cx="1220" cy="200" r="342" fill="url(#halo)"/>
+<path fill="#ffedc6" d="M1234 142a59 59 0 1 0 39 86 56 56 0 0 1-39-86"/>
+<g fill="none" stroke="#fad697" opacity=".18"><circle cx="800" cy="437" r="329"/><circle cx="800" cy="437" r="341" stroke-dasharray="1 11" stroke-width="5"/><path d="M800 91l6 17-6 17-6-17z"/></g>
+<g id="mountains"></g>
+<g transform="translate(250 680)"><path fill="#081627" d="M-155 42v-75l55-48 82 21 44-43 84 55 54 30v64z"/><use href="#spire" x="-120"/><use href="#spire" transform="translate(-65) scale(1.6)"/><use href="#spire" transform="scale(2)"/><use href="#spire" transform="translate(56) scale(1.45)"/><use href="#spire" transform="translate(111) scale(.8)"/></g>
+<path fill="#071725" d="M0 570l118 31 140 23 205 90 247 38 401-49 269-70 220-109v436H0z"/>
+<g id="trees"></g>
+<ellipse cx="800" cy="820" rx="672" ry="155" fill="#020914" stroke="#996439" stroke-width="4"/>
+<ellipse cx="800" cy="816" rx="665" ry="149" fill="url(#seats)"/>
+<ellipse cx="800" cy="840" rx="575" ry="117" fill="url(#grass)" stroke="#c8914c" stroke-width="4"/>
+<g stroke="#d9d7a4" stroke-width="2" fill="none" opacity=".7"><ellipse cx="800" cy="840" rx="538" ry="105"/><ellipse cx="800" cy="840" rx="100" ry="22"/><path d="M800 735v210"/></g>
+<g id="lamps"></g>
+<use href="#tower" transform="translate(353 651) scale(.78)" color="#962c36"/>
+<use href="#tower" transform="translate(600 631) scale(.6)" color="#164d46"/>
+<use href="#tower" transform="translate(1000 631) scale(.6)" color="#9a652b"/>
+<use href="#tower" transform="translate(1247 651) scale(.78)" color="#274484"/>
+<use href="#tower" transform="translate(133 682) scale(1.5)" color="#b18d32"/>
+<use href="#tower" transform="translate(1467 682) scale(1.5)" color="#8c2f37"/>
+<g id="goals" stroke="#eabb6b" stroke-width="4" fill="none"></g>
+</svg>
+<img class="still" src="view0.jpg" alt=""><img class="still" src="view8.jpg" alt=""><img class="still" src="view3.jpg" alt="">
+<div class="haze"></div><div class="shade"></div><canvas id="dust"></canvas>
+</div>
+<div class="progress"></div>
+<div id="experience"></div>
+<noscript><p style="position:relative;padding:10%">Project Nimbus requires JavaScript for the interactive story. <a href="https://github.com/Prabuddha-B/project-nimbus">View the project on GitHub.</a></p></noscript>
 <script>
-const $=s=>document.querySelector(s);
-function choose(selector,fn){const items=document.querySelectorAll(selector);items.forEach((el,i)=>el.onclick=()=>{items.forEach(x=>x.setAttribute('aria-pressed',x===el));fn(el,i)})}
-const descriptions=[$('#caption').textContent,'Three goal hoops frame the pitch, with the player at the far end.','Path lights and illuminated towers mark the stadium after dark.'];
-choose('[data-img]',(el,i)=>{$('#shot').src='view'+el.dataset.img+'.jpg';$('#caption').textContent=$('#shot').alt=descriptions[i]});
-const topics=[[$('#topic').textContent,$('#detail').textContent,'Snitch'],['Glide to a stop','Holding an arrow key changes the player’s speed. Drag gradually slows the broom. If the next position falls outside the pitch ellipse, the game cancels the movement and resets speed.','Game'],['A stadium after dark','The scene combines textured geometry, lighting and projected shadows. Switch from the chase view to the overhead camera to see how the towers surround the pitch.','main']];
-choose('.tabs button',(_,i)=>{const [title,copy,file]=topics[i];$('#topic').textContent=title;$('#detail').textContent=copy;$('#source').href='https://github.com/Prabuddha-B/project-nimbus/blob/master/'+file+'.cpp';$('#source').textContent=file+'.cpp ↗'});
-const keys=[['Enter','Start','Press Enter on the opening screen to begin the match.'],['↑ ↓','Accelerate and brake','Hold ↑ to build speed. Hold ↓ to brake and then reverse.'],['← →','Steer','Turn left or right while gliding toward the Snitch.'],['1 2 3','Change camera','1 selects free roam, 2 follows the player and 3 looks down on the pitch.'],['Z','Day and night','Press Z to toggle the stadium lighting.'],['R','Reset','Return to the opening screen and press Enter to play again.']];
-$('.keys').innerHTML=keys.map(([k,label])=>'<button class="key" aria-pressed="false"><span>'+k.split(' ').map(c=>'<kbd>'+c+'</kbd>').join(' ')+'</span>'+label+'</button>').join('');
-choose('.key',(_,i)=>$('#hint').textContent=keys[i][2]);$('.key').click();
-</script></body></html>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function paint(){
+ let seed=128;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ $('#stars').innerHTML=repeat(520,()=>'<circle fill="#ffe5bc" opacity="'+rand()+'" cx="'+rand()*1600+'" cy="'+rand()*630+'" r="'+(.3+rand())+'"/>');
+ $('#mountains').innerHTML=['#234255','#1b3546','#122637'].map((color,j)=>'<path fill="'+color+'" d="M0 960 '+repeat(101,i=>'L'+i*16+' '+Math.round(415+j*56+190*Math.sin(i*.0314)+32*Math.sin(i*.31+j)+rand()*39))+' V960Z"/>').join('');
+ $('#trees').innerHTML=repeat(280,i=>{const x=i*6,y=575+165*Math.sin(i*.0118);return '<path fill="#06131e" d="M'+x+' '+y+'l12 -'+(rand()*65+15)+' 13 100h-25z"/>'});
+ $('#lamps').innerHTML=repeat(76,i=>'<circle cx="'+(800+664*Math.cos(i*Math.PI/38))+'" cy="'+(816+149*Math.sin(i*Math.PI/38))+'" r="13" fill="url(#light)"/>');
+ $('#goals').innerHTML=repeat(6,i=>{const x=(i<3?360:1140)+38*(i%3),y=i%3===1?718:746;return '<path d="M'+x+' '+(y+14)+'V844"/><circle cx="'+x+'" cy="'+y+'" r="14"/>'});
+}
+paint();
+</script>
+<script>
+const repo='https://github.com/Prabuddha-B/project-nimbus';
+const chapters=[
+ ['dusk','Prologue'],
+ ['stadium','The stadium','The lights','come alive.','Beyond the forest, the towers light up one by one. Somewhere inside the oval, a glint of gold is waiting.','Approach the pitch'],
+ ['pitch','The pitch','Six hoops.','One target.','Fly past the rings. Your only goal is the Golden Snitch. Keep it in sight as you turn, and leave room for the broom to glide.','Start the chase'],
+ ['chase','The chase','It knows','you’re close.','At fifteen units, the Snitch begins to dodge. Cut across its path and close the gap to less than two and a half to win.','Finish the flight'],
+ ['finale','The game']
+];
+const frames=[['view0.jpg','Nightfall over the stadium'],['view8.jpg','The view from the goal hoops'],['view3.jpg','Chasing the Golden Snitch']];
+let h;
+function link(id,label,style){return h('a',{href:'#'+id,className:style},label)}
+function Header(){return h('header',null,
+ h('a',{href:'#dusk',className:'seal'},h('svg',{viewBox:'0 0 40 44',fill:'none',stroke:'#f1cb87','aria-hidden':'true'},h('path',{d:'M20 1L38 22 20 43 2 22Z M13 31V13L27 31V13M9 9L20 5 31 9M9 35L20 39 31 35'})),'Nimbus'),
+ h('nav',{'aria-label':'Main'},h('button',{'data-open':'gallery'},'Gallery'),h('button',{'data-open':'guide'},'Field guide'),h('button',{className:'sound','aria-pressed':'false','aria-label':'Toggle ambient sound'},h('span',null,...[0,1,2,3,4].map(i=>h('i',{key:i}))),h('strong',null,'Sound off'))))}
+function Chapter({index}){
+ const [id,name,line,accent,copy,cta]=chapters[index];
+ return h('section',{id},h('div',{className:'pin'},h('div',{className:'copy'},
+ h('div',{className:'micro'},'0'+index+'  /  '+name),
+ h('h2',null,line,h('br'),h('em',null,accent)),
+ h('p',null,copy),link(chapters[index+1][0],cta+'  ↓','next micro'))))}
+function Experience(){return h('div',null,h(Header),
+ h('aside',{className:'rail','aria-label':'Story chapters'},...chapters.map(([id,name])=>h('a',{key:id,href:'#'+id,'aria-label':name,title:name}))),
+ h('main',null,
+ h('section',{id:'dusk'},h('div',{className:'pin hero'},h('div',{className:'micro orn'},'Project'),h('h1',null,'Nimbus'),h('p',null,'One pitch. One fleeting flash of gold.'),h('a',{href:'#stadium',className:'cta'},'Enter the stadium',h('span',null,'↓')))),
+ ...[1,2,3].map(index=>h(Chapter,{index,key:index})),
+ h('section',{id:'finale',className:'end'},h('div',null,
+ h('div',{className:'micro orn'},'Windows   /   C++   /   OpenGL'),h('h2',null,'Project ',h('em',null,'Nimbus')),
+ h('p',null,'A single-player Quidditch game by Prabuddha Bandara, built for CSC3081 at the University of Peradeniya.'),
+ h('div',{className:'row'},h('a',{className:'cta',href:repo},'Explore the code ↗'),h('button',{className:'next micro','data-open':'guide'},'Flight controls +'))))),
+ h('footer',null,'Prabuddha Bandara  ·  2026',h('div',{className:'row'},h('a',{href:'https://www.linkedin.com/in/prabuddhabandara/'},'LinkedIn ↗'),link('dusk','Replay story ↑'))),
+ h('div',{className:'bar'},h('div',{className:'micro'},h('b',{id:'count'},'00 / 04'),h('span',{className:'label'},'Prologue')),h('a',{href:repo,className:'micro'},'GitHub ↗')))}
+// The static preview shares the same component tree when CDNs are offline.
+function localElement(tag,props,...children){
+ if(typeof tag==='function')return tag(props||{});
+ const el=['svg','path'].includes(tag)?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);
+ for(const [key,val] of Object.entries(props||{}))if(key!=='key')el.setAttribute(key==='className'?'class':key,val);
+ el.append(...children);return el;
+}
+</script>
+<dialog id="gallery" aria-labelledby="galleryTitle">
+<div class="row"><span class="micro">Gameplay stills</span><button class="close" aria-label="Close gallery">×</button></div>
+<h3 id="galleryTitle">Through the lens</h3>
+<img class="archive" src="view0.jpg" alt="Nightfall over the stadium">
+<div class="row"><button class="prev" aria-label="Previous screenshot">←</button><span class="caption" aria-live="polite"></span><button class="forward" aria-label="Next screenshot">→</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><span class="micro">Windows desktop game</span><button class="close" aria-label="Close field guide">×</button></div>
+<h3 id="guideTitle">Field guide</h3>
+<details open><summary>Flight controls</summary>
+<dl><dt>Enter / R</dt><dd>Start / reset</dd><dt>↑ / ↓</dt><dd>Accelerate / brake and reverse</dd><dt>← / →</dt><dd>Steer left / right</dd><dt>1 / 2 / 3</dt><dd>Free roam / chase / overhead</dd><dt>Z</dt><dd>Toggle day and night</dd><dt>W A S D</dt><dd>Move the free camera</dd><dt>Q / E</dt><dd>Raise / lower the free camera</dd></dl></details>
+<details><summary>Under the hood</summary><p>Drag slows the broom after you release the keys. Each update checks the next position against an ellipse to keep the player on the pitch.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Game.cpp">Flight physics ↗</a>
+<p>The Snitch moves toward random waypoints. Sine and cosine waves add a sideways weave, while a distance check triggers evasive movement.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Snitch.cpp">Pursuit AI ↗</a></details>
+<details><summary>About this build</summary><p>Project Nimbus uses C++, OpenGL, GLUT and SOIL2. This website presents the desktop game through an illustrated introduction and original screenshots. A browser game and Windows download are not available here.</p></details>
+</dialog>
+<script>
+function start(){
+ const react=window.React&&window.ReactDOM;
+ h=react?React.createElement:localElement;
+ const root=$('#experience');
+ if(react){const app=ReactDOM.createRoot(root);ReactDOM.flushSync(()=>app.render(h(Experience)))}else root.append(h(Experience));
+ const sections=all('main section'),stills=all('.still'),rail=all('.rail a'),stage=$('.stage');
+ let current=-1,frame=0;
+ function slide(i){
+  frame=(i+frames.length)%frames.length;
+  const [url,alt]=frames[frame];$('.archive').src=url;$('.archive').alt=alt;
+  $('.caption').textContent=(frame+1)+' / 3  ·  '+alt;
+ }
+ $('.prev').onclick=()=>slide(frame-1);$('.forward').onclick=()=>slide(frame+1);
+ $('#gallery').onkeydown=e=>{if(e.key==='ArrowRight')slide(frame+1);if(e.key==='ArrowLeft')slide(frame-1)};
+ all('[data-open]').forEach(btn=>btn.onclick=()=>{slide(Math.min(2,Math.max(0,current-1)));$('#'+btn.dataset.open).showModal()});
+ all('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d&&(!d.matches(':hover')||e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right||e.clientY<d.getBoundingClientRect().top||e.clientY>d.getBoundingClientRect().bottom))d.close()}});
+ const sound=$('.sound');let audio,gain;
+ sound.onclick=async()=>{
+  try{
+   if(!audio){
+    audio=new (window.AudioContext||window.webkitAudioContext)();
+    gain=audio.createGain();gain.gain.value=0;gain.connect(audio.destination);
+    [110,164.81,220.4,277.18,329.63].forEach((freq,i)=>{
+     const tone=audio.createOscillator(),level=audio.createGain(),wave=audio.createOscillator(),depth=audio.createGain();
+     tone.frequency.value=freq;level.gain.value=.08/(i+1);wave.frequency.value=.045+i*.021;depth.gain.value=.06/(i+1);
+     wave.connect(depth).connect(level.gain);tone.connect(level).connect(gain);tone.start();wave.start()
+    })
+   }
+   await audio.resume();const on=sound.getAttribute('aria-pressed')!=='true';
+   gain.gain.setTargetAtTime(on ? .46 : 0,audio.currentTime,.3);
+   sound.setAttribute('aria-pressed',String(on));sound.querySelector('strong').textContent=on?'Sound on':'Sound off'
+  }catch{sound.textContent='Audio unavailable'}
+ };
+ document.addEventListener('visibilitychange',()=>{if(audio){if(document.hidden)audio.suspend();else if(sound.getAttribute('aria-pressed')==='true')audio.resume()}});
+ function scene(){
+  let i=0;
+  sections.forEach((el,n)=>{if(el.getBoundingClientRect().top<=innerHeight*.5)i=n});
+  const p=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  document.documentElement.style.setProperty('--p',Math.min(1,Math.max(0,p)));
+  if(i!==current){
+   current=i;stage.dataset.scene=i;stills.forEach((el,n)=>el.classList.toggle('on',n===i-1));
+   rail.forEach((a,n)=>a.setAttribute('aria-current',String(n===i)));
+   $('#count').textContent='0'+i+' / 04';$('.label').textContent=chapters[i][1];
+   if(!reduced.matches&&window.gsap){
+    const target=sections[i].querySelector('.copy,.hero,.end>div')||sections[i].firstElementChild;
+    gsap.fromTo(target.children,{y:26,opacity:0},{y:0,opacity:1,stagger:.08,duration:.78,ease:'power3.out',overwrite:true,clearProps:'transform,opacity'})
+   }
+  }
+  if(!reduced.matches && innerWidth>760 && innerHeight>560){
+   const offset=sections[i].getBoundingClientRect().top/innerHeight;
+   const el=i===0||i===4?$('.art'):stills[i-1];el.style.transform='scale('+(1.045+Math.min(.08,Math.max(-.04,-offset*.075)))+')';
+  }
+ }
+ let pending=false;function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;scene()})}}
+ addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
+ all('a[href^="#"]').forEach(a=>a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();const id=a.getAttribute('href');history.pushState(null,'',id);
+  $(id).scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+ });
+ if(chapters.some(c=>'#'+c[0]===location.hash))$(location.hash).scrollIntoView();
+ scene();
+ const canvas=$('#dust'),ctx=canvas.getContext('2d');if(!ctx)return;
+ let points=[];function size(){canvas.width=innerWidth;canvas.height=innerHeight;points=Array.from({length:Math.min(125,innerWidth/10)},()=>[Math.random(),Math.random(),Math.random()*1.7+.4,Math.random()*6])}
+ size();addEventListener('resize',size);
+ function draw(t){
+  const w=canvas.width,H=canvas.height;ctx.clearRect(0,0,w,H);
+  if(reduced.matches)return;
+  for(const [x,y,r,a] of points){
+   ctx.globalAlpha=.38+.33*Math.sin(t*.001+a);ctx.fillStyle='#ffda8e';ctx.beginPath();
+   ctx.arc(w*x+Math.sin(t*.00045+a)*32,H-((y*H+t*.011*r)%H),r,0,Math.PI*2);ctx.fill()
+  }
+  requestAnimationFrame(draw)
+ }
+ reduced.addEventListener('change',()=>{if(!reduced.matches)requestAnimationFrame(draw);else all('.art,.still').forEach(x=>x.style.transform='none')});requestAnimationFrame(draw)
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" defer crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" defer crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded',start,{once:true})</script>
+</body></html>
