@@ -65,6 +65,26 @@ h2{font-size:clamp(39px,9.6vw,64px)}.still{object-position:53% center}.shade{bac
 }
 @media(max-height:560px){.hero{padding:82px 0}h1{font-size:19vh}.hero p{margin:4px 0 14px}.pin{min-height:110vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pin{position:relative}section,#dusk{min-height:100svh}}
+.launch{display:flex;justify-content:center;align-items:stretch;gap:12px;flex-wrap:wrap}
+.launch button{display:flex;align-items:center;justify-content:center;gap:13px;min-width:174px;padding:13px 19px;letter-spacing:.13em;font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.13em}
+.launch button:not(.cta){background:#051220cc;border:1px solid #dfbf8585;color:#ffe6b7}
+.launch button:not(.cta):hover{background:#173249;border-color:#ffd592}
+.launch button span{font-size:16px}.launch button b{display:block;font:500 10px var(--sans);text-transform:none;letter-spacing:.025em;opacity:.88;margin-top:4px}
+.storylink{display:inline-block;margin:23px 0 0;color:#fff3da;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 4px #000}
+.hero{padding-bottom:15vh}.hero p{margin-bottom:26px}.end{padding:106px 7% 115px}.end>div{width:min(100%,1020px)}.end p{max-width:48ch;font-size:17px}
+.filmstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px auto 20px}
+.filmstrip button{position:relative;overflow:hidden;border:1px solid #efd29f55;background:#030914}
+.filmstrip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .35s}
+.filmstrip button:hover img{transform:scale(1.06)}.filmstrip span{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(transparent,#030914ed);padding:35px 5px 10px;font-size:13px}
+#trailer,#play,#gallery{width:min(94%,1060px);padding:clamp(14px,2vw,30px);max-height:95svh}
+#trailer video{display:block;width:100%;max-height:69svh;background:#000;aspect-ratio:16/9;margin-top:16px}
+#play iframe{display:block;width:100%;height:min(75svh,780px);border:none;margin-top:8px}
+#downloads{max-width:630px}.pick{display:block;border:1px solid var(--hair);padding:18px;margin-top:12px;text-align:left;width:100%;color:var(--gold)}
+.pick:hover{border-color:var(--gold);background:#0c2435}.pick span{display:block;color:#c7d3da;font-size:14px;margin-top:5px}
+#gallery h3{margin:10px 0}.archive{height:min(49svh,540px);cursor:zoom-in;margin:6px auto;touch-action:pan-y}.archive.zoom{height:auto;max-height:none;cursor:zoom-out}
+.thumbs{display:flex;justify-content:center;gap:10px;margin-top:12px}.thumbs img{width:min(20vw,96px);aspect-ratio:16/9;object-fit:cover;display:block}.thumbs button{border:2px solid transparent}.thumbs [aria-pressed=true]{border-color:var(--gold)}
+.prev,.forward{font-size:22px;padding:0 12px}.caption{font-size:14px;text-align:center;flex:1}#gallery .row{gap:5px}.bar{background:linear-gradient(transparent,#020914ed)}
+@media(max-width:680px){.launch{display:grid;grid-template-columns:1fr 1fr;width:min(88%,365px);margin:auto;gap:8px}.launch button{min-width:0;padding:13px 5px;gap:7px;font-size:10px}.launch button:last-child{grid-column:1/-1}.hero{padding-bottom:16svh}.filmstrip{gap:5px}.filmstrip img{aspect-ratio:1}.filmstrip span{display:none}.end{padding:90px 7%}.end .launch{width:100%}.caption{font-size:11px}.prev,.forward{padding:0 6px}.bar{pointer-events:none}.pin.hero{align-items:center}.hero .storylink{margin-top:14px}#play{padding:10px}.archive{height:38svh}}
 </style>
 </head>
 <body>
@@ -151,15 +171,21 @@ function Chapter({index}){
  h('div',{className:'micro'},'0'+index+'  /  '+name),
  h('h2',null,line,h('br'),h('em',null,accent)),
  h('p',null,copy),link(chapters[index+1][0],cta+'  ↓','next micro'))))}
+function Launch(){return h('div',{className:'launch'},...[
+ ['play','▶','Play online','2D challenge'],
+ ['downloads','↓','Download','Offline game & source'],
+ ['trailer','▷','Watch trailer','20s · 3D gameplay']
+].map(([id,icon,label,sub])=>h('button',{key:id,className:id==='play'?'cta':'outline','data-open':id},h('span',{'aria-hidden':'true'},icon),h('div',null,label,h('b',null,sub)))))}
 function Experience(){return h('div',null,h(Header),
  h('aside',{className:'rail','aria-label':'Story chapters'},...chapters.map(([id,name])=>h('a',{key:id,href:'#'+id,'aria-label':name,title:name}))),
  h('main',null,
- h('section',{id:'dusk'},h('div',{className:'pin hero'},h('div',{className:'micro orn'},'Project'),h('h1',null,'Nimbus'),h('p',null,'One pitch. One fleeting flash of gold.'),h('a',{href:'#stadium',className:'cta'},'Enter the stadium',h('span',null,'↓')))),
+ h('section',{id:'dusk'},h('div',{className:'pin hero'},h('div',{className:'micro orn'},'Project'),h('h1',null,'Nimbus'),h('p',null,'One pitch. One fleeting flash of gold.'),h(Launch),link('stadium','Enter the stadium  ↓','storylink'))),
  ...[1,2,3].map(index=>h(Chapter,{index,key:index})),
  h('section',{id:'finale',className:'end'},h('div',null,
  h('div',{className:'micro orn'},'Windows   /   C++   /   OpenGL'),h('h2',null,'Project ',h('em',null,'Nimbus')),
- h('p',null,'A single-player Quidditch game by Prabuddha Bandara, built for CSC3081 at the University of Peradeniya.'),
- h('div',{className:'row'},h('a',{className:'cta',href:repo},'Explore the code ↗'),h('button',{className:'next micro','data-open':'guide'},'Flight controls +'))))),
+ h('p',null,'A single-player 3D Quidditch chase. Explore the stadium from above, dive behind the hoops, or follow the action from the broom.'),
+ h(Launch),h('div',{className:'filmstrip'},...frames.map(([url,title],i)=>h('button',{key:i,'data-open':'gallery','data-slide':i,'aria-label':title},h('img',{src:url,alt:''}),h('span',null,title)))),
+ h('div',{className:'row'},h('button',{className:'next micro','data-open':'gallery'},'View screenshots +'),h('button',{className:'next micro','data-open':'guide'},'Flight controls +'))))),
  h('footer',null,'Prabuddha Bandara  ·  2026',h('div',{className:'row'},h('a',{href:'https://www.linkedin.com/in/prabuddhabandara/'},'LinkedIn ↗'),link('dusk','Replay story ↑'))),
  h('div',{className:'bar'},h('div',{className:'micro'},h('b',{id:'count'},'00 / 04'),h('span',{className:'label'},'Prologue')),h('a',{href:repo,className:'micro'},'GitHub ↗')))}
 // The static preview shares the same component tree when CDNs are offline.
@@ -170,12 +196,22 @@ function localElement(tag,props,...children){
  el.append(...children);return el;
 }
 </script>
+<dialog id="play" aria-label="Play Golden Sprint"><div class="row"><span class="micro">Play online · 2D preview</span><button class="close" aria-label="Close game">×</button></div>
+<iframe title="Golden Sprint game" sandbox="allow-scripts"></iframe></dialog>
+<dialog id="trailer" aria-label="Gameplay trailer"><div class="row"><span class="micro">Gameplay trailer · 00:20</span><button class="close" aria-label="Close trailer">×</button></div>
+<video controls playsinline preload="none" poster="view3.jpg"  aria-label="Twenty seconds of silent gameplay footage"></video>
+<p id="filmStatus" role="status"></p><details><summary>Scene description</summary><p>The camera sweeps over the oval stadium, dives toward the rings, and follows the player chasing a gold light. A flying car passes the castle before the Nimbus title appears.</p></details></dialog>
+<dialog id="downloads" aria-labelledby="downloadTitle"><div class="row"><span class="micro">Project Nimbus</span><button class="close" aria-label="Close downloads">×</button></div>
+<h3 id="downloadTitle">Downloads</h3>
+<a class="pick" id="offline" download="Nimbus-Golden-Sprint.html">↓ Golden Sprint · Offline game<span>2D browser challenge · HTML · Open in your browser to play.</span></a>
+<a class="pick" href="https://github.com/Prabuddha-B/project-nimbus/archive/refs/heads/master.zip">↓ Original 3D game · Source ZIP<span>C++ project and textures. Requires Visual Studio, GLUT and SOIL2 to build.</span></a>
+<p>The standalone Windows installer and full 3D web version are unreleased.</p></dialog>
 <dialog id="gallery" aria-labelledby="galleryTitle">
 <div class="row"><span class="micro">Gameplay stills</span><button class="close" aria-label="Close gallery">×</button></div>
-<h3 id="galleryTitle">Through the lens</h3>
+<h3 id="galleryTitle">Through the lens</h3><div class="micro">Swipe or use ← → · Tap to zoom</div>
 <img class="archive" src="view0.jpg" alt="Nightfall over the stadium">
 <div class="row"><button class="prev" aria-label="Previous screenshot">←</button><span class="caption" aria-live="polite"></span><button class="forward" aria-label="Next screenshot">→</button></div>
-</dialog>
+<div class="thumbs"></div></dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><span class="micro">Windows desktop game</span><button class="close" aria-label="Close field guide">×</button></div>
 <h3 id="guideTitle">Field guide</h3>
@@ -183,7 +219,7 @@ function localElement(tag,props,...children){
 <dl><dt>Enter / R</dt><dd>Start / reset</dd><dt>↑ / ↓</dt><dd>Accelerate / brake and reverse</dd><dt>← / →</dt><dd>Steer left / right</dd><dt>1 / 2 / 3</dt><dd>Free roam / chase / overhead</dd><dt>Z</dt><dd>Toggle day and night</dd><dt>W A S D</dt><dd>Move the free camera</dd><dt>Q / E</dt><dd>Raise / lower the free camera</dd></dl></details>
 <details><summary>Under the hood</summary><p>Drag slows the broom after you release the keys. Each update checks the next position against an ellipse to keep the player on the pitch.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Game.cpp">Flight physics ↗</a>
 <p>The Snitch moves toward random waypoints. Sine and cosine waves add a sideways weave, while a distance check triggers evasive movement.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Snitch.cpp">Pursuit AI ↗</a></details>
-<details><summary>About this build</summary><p>Project Nimbus uses C++, OpenGL, GLUT and SOIL2. This website presents the desktop game through an illustrated introduction and original screenshots. A browser game and Windows download are not available here.</p></details>
+<details><summary>About this build</summary><p>Project Nimbus uses C++, OpenGL, GLUT and SOIL2. Golden Sprint is a separate top-down browser challenge. The gallery and trailer show the original desktop game.</p></details>
 </dialog>
 <script>
 function start(){
@@ -193,14 +229,56 @@ function start(){
  if(react){const app=ReactDOM.createRoot(root);ReactDOM.flushSync(()=>app.render(h(Experience)))}else root.append(h(Experience));
  const sections=all('main section'),stills=all('.still'),rail=all('.rail a'),stage=$('.stage');
  let current=-1,frame=0;
+ const gameHTML="\u003c!doctype html>\u003chtml lang=\"en\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003ctitle>Nimbus · Golden Sprint\u003c/title>\u003cstyle>\n*{box-sizing:border-box}body{margin:0;background:#06131b;color:#ffeed0;font:15px/1.45 system-ui;display:grid;min-height:100svh;place-items:center}main{width:min(98%,980px);text-align:center;padding:8px}canvas{width:100%;aspect-ratio:16/9;max-height:60svh;display:block;touch-action:none;cursor:crosshair;background:radial-gradient(#18403f,#041019);border:1px solid #c49a5944;border-radius:12px}h1{font:normal clamp(22px,4vw,36px) Georgia;margin:5px 0}p{margin:8px auto;color:#cad8d8}button{border:0;background:#f3ce87;color:#12232d;font:700 14px system-ui;padding:11px 24px;border-radius:4px;cursor:pointer}header{display:flex;justify-content:space-between;align-items:center;font:600 14px monospace;color:#f3ce87;margin:10px 0}small{letter-spacing:.22em;text-transform:uppercase;color:#e7bf7b;font-size:10px}\n\u003c/style>\u003cmain>\u003csmall>Nimbus / 2D browser challenge\u003c/small>\u003ch1>Golden Sprint\u003c/h1>\n\u003cheader>\u003cspan id=\"score\">0 / 3 caught\u003c/span>\u003cspan id=\"time\">30.0 s\u003c/span>\u003c/header>\n\u003ccanvas width=\"960\" height=\"540\" aria-label=\"Steer the white arrow toward the moving gold light\">\u003c/canvas>\n\u003cp id=\"status\" role=\"status\">Catch the gold light three times in 30 seconds.\u003c/p>\n\u003cbutton id=\"go\">Start challenge\u003c/button>\u003cp>Use arrow keys or WASD, or drag across the pitch. Press P to pause.\u003c/p>\u003c/main>\n\u003cscript>\nconst canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),go=document.querySelector('#go'),msg=document.querySelector('#status');\nlet keys=new Set(),touch=null,player,target,angle,t,score,mode='ready',last=0,trail=[];\nfunction reset(){\n player={x:130,y:270};target={x:760,y:270};angle=0;t=0;score=0;trail=[];keys.clear();touch=null;\n}\nfunction toggle(){\n if(mode==='ready'||mode==='end')reset();\n mode=mode==='playing'?'paused':'playing';last=performance.now();\n go.textContent=mode==='playing'?'Pause':'Resume';msg.textContent=mode==='playing'?'Follow the gold light.':'Flight paused.';\n}\ngo.onclick=toggle;\naddEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(k==='p'&&!e.repeat)toggle()});\naddEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));\naddEventListener('blur',()=>{keys.clear();touch=null;if(mode==='playing')toggle()});\nfunction pointer(e){const r=canvas.getBoundingClientRect();touch={x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height}}\ncanvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);if(mode!=='playing')toggle();pointer(e)};\ncanvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))pointer(e)};\ncanvas.onlostpointercapture=()=>touch=null;\nfunction update(dt){\n t=Math.min(30,t+dt);\n const held=(a,b)=>Number(keys.has(a)||keys.has(b));\n let dx=touch?touch.x-player.x:held('d','arrowright')-held('a','arrowleft'),dy=touch?touch.y-player.y:held('s','arrowdown')-held('w','arrowup');\n const d=Math.hypot(dx,dy);\n if(d>.01){angle=Math.atan2(dy,dx);const step=Math.min(touch?d:Infinity,dt*295);player.x+=step*dx/d;player.y+=step*dy/d}\n let m=Math.max(1,Math.hypot((player.x-480)/413,(player.y-270)/203));\n player.x=480+(player.x-480)/m;player.y=270+(player.y-270)/m;\n const a=t*.68+score*2.7;target.x=480+280*Math.cos(a);target.y=270+115*Math.sin(2*a);\n trail.push({...target});if(trail.length>22)trail.shift();\n if(Math.hypot(player.x-target.x,player.y-target.y)\u003c31){\n score++;trail=[];msg.textContent=score===1?'First catch! Two to go.':'One more catch.';\n target.x=480+280*Math.cos(a+2.7);target.y=270+115*Math.sin(2*(a+2.7));\n }\n if(score===3||t>=30){mode='end';go.textContent='Fly again';msg.textContent=score===3?'Victory! Three catches in '+t.toFixed(1)+' seconds.':'Time up. You caught '+score+' of 3.'}\n}\nfunction ring(x,y,a,b,color,fill=false){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c[fill?'fillStyle':'strokeStyle']=color;fill?c.fill():c.stroke()}\nfunction draw(){\n c.clearRect(0,0,960,540);c.lineWidth=2;\n for(let i=0;i\u003c90;i++){const a=i*Math.PI/45;ring(480+458*Math.cos(a),270+247*Math.sin(a),2,2,i%3?'#947343':'#ffdd93',true)}\n ring(480,270,440,230,'#d3b679');ring(480,270,430,220,'#1b5147',true);ring(480,270,425,215,'#bcd0ad');ring(480,270,77,77,'#bcd0ad');\n c.fillStyle='#bcd0ad';c.fillRect(479,55,2,430);\n for(let x of [109,851])for(let y of [220,270,320])ring(x,y,13,13,'#d4b663');\n trail.forEach((p,i)=>ring(p.x,p.y,1+i/6,1+i/6,'rgba(255,195,76,'+i/34+')',true));\n c.shadowColor='#ffbd31';c.shadowBlur=24;ring(target.x,target.y,13,13,'#ffdf72',true);ring(target.x,target.y,21,21,'#ffdc84');c.shadowBlur=0;\n c.save();c.translate(player.x,player.y);c.rotate(angle);c.fillStyle='#fff';c.beginPath();c.moveTo(21,0);c.lineTo(-15,-13);c.lineTo(-8,0);c.lineTo(-15,13);c.fill();c.restore();\n document.querySelector('#score').textContent=score+' / 3 caught';document.querySelector('#time').textContent=(30-t).toFixed(1)+' s';\n}\nfunction loop(now){if(mode==='playing'){update(Math.max(0,Math.min(.06,(now-last)/1000)));draw()}last=now;requestAnimationFrame(loop)}\nreset();draw();requestAnimationFrame(loop)\n\u003c/script>\u003c/html>";
+ $('#offline').href=URL.createObjectURL(new Blob([gameHTML],{type:'text/html'}));
+ const game=$('#play iframe'),video=$('#trailer video');
+ let filmLoading;
+ async function showTrailer(){
+  const status=$('#filmStatus');
+  try{
+   if(!video.getAttribute('src')){
+    status.textContent='Loading trailer…';
+    if(!filmLoading)filmLoading=Promise.all(Array.from({length:6},async(_,i)=>{
+     const response=await fetch('media/trailer.'+i+'.part');
+     if(!response.ok)throw Error('Video segment unavailable');
+     return response.arrayBuffer()
+    })).then(parts=>{
+     const clip=new Blob(parts,{type:'video/webm'});
+     if(clip.size!==22205581)throw Error('Incomplete trailer');
+     return URL.createObjectURL(clip)
+    });
+    video.src=await filmLoading;
+    status.textContent='';
+   }
+   if($('#trailer').open)await video.play();
+  }catch(e){
+   if(!video.getAttribute('src')){filmLoading=null;status.textContent='Trailer unavailable. Close and reopen to retry.'}
+   else status.textContent='Press play to start the trailer. If playback is unavailable, open the page in Chrome, Edge or Firefox.'
+  }
+ }
+ video.onplaying=()=>$('#filmStatus').textContent='';
+ $('#play').onclose=()=>{game.srcdoc=''};
+ $('#trailer').onclose=()=>{video.pause();video.currentTime=0};
+ $('.thumbs').innerHTML=frames.map(([url,alt],i)=>'<button aria-label="'+alt+'"><img alt="" src="'+url+'"></button>').join('');
+ all('.thumbs button').forEach((el,i)=>el.onclick=()=>slide(i));
+ let sx=0,swiped=false;
+ $('.archive').ontouchstart=e=>{sx=e.touches[0].clientX;swiped=false};
+ $('.archive').ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>45){swiped=true;slide(frame+(dx>0?-1:1))}};
+ $('.archive').onclick=()=>{if(!swiped)$('.archive').classList.toggle('zoom');swiped=false};
  function slide(i){
   frame=(i+frames.length)%frames.length;
+  all('.thumbs button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===frame)));
+  $('.archive').classList.remove('zoom');
   const [url,alt]=frames[frame];$('.archive').src=url;$('.archive').alt=alt;
   $('.caption').textContent=(frame+1)+' / 3  ·  '+alt;
  }
  $('.prev').onclick=()=>slide(frame-1);$('.forward').onclick=()=>slide(frame+1);
  $('#gallery').onkeydown=e=>{if(e.key==='ArrowRight')slide(frame+1);if(e.key==='ArrowLeft')slide(frame-1)};
- all('[data-open]').forEach(btn=>btn.onclick=()=>{slide(Math.min(2,Math.max(0,current-1)));$('#'+btn.dataset.open).showModal()});
+ all('[data-open]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.open;
+ if(id==='gallery')slide(btn.dataset.slide===undefined?Math.min(2,Math.max(0,current-1)):Number(btn.dataset.slide));
+ if(id==='play')game.srcdoc=gameHTML;
+ $('#'+id).showModal();
+ if(id==='trailer')showTrailer()});
  all('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d&&(!d.matches(':hover')||e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right||e.clientY<d.getBoundingClientRect().top||e.clientY>d.getBoundingClientRect().bottom))d.close()}});
  const sound=$('.sound');let audio,gain;
  sound.onclick=async()=>{
