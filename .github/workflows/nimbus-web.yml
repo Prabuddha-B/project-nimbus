@@ -35,6 +35,12 @@ jobs:
           path: build/browser/
           if-no-files-found: error
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nimbus-Offline
+          path: build/Nimbus-Offline.html
+          if-no-files-found: error
+          retention-days: 30
       - name: Exercise WebGL 2 and game controls in Chromium
         run: |
           npm install --no-save --prefix web playwright-core@1.52.0

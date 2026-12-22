@@ -61,3 +61,21 @@ subprocess.run(['em++', *units, str(root / 'web' / 'Backend.cpp'), '-I'+str(root
                 '-sINITIAL_MEMORY=67108864', '-sEXPORTED_FUNCTIONS='+json.dumps(exports),
                 '-sEXPORTED_RUNTIME_METHODS=["HEAPU8"]',
                 '-o', str(out / 'nimbus.js')], check=True)
+
+# Build a second, standalone artifact. Opening this HTML needs no server or CDN.
+import base64
+def b64(path):
+    return base64.b64encode(path.read_bytes()).decode('ascii')
+
+embedded = ['data:image/' + ('png' if name.endswith('.png') else 'jpeg') +
+            ';base64,' + b64(out / name) for name in names]
+assets = ('window.bundledTextures=' + json.dumps(embedded) +
+          ';window.bundledWasm=Uint8Array.from(atob("' + b64(out / 'nimbus.wasm') +
+          '"),ch=>ch.charCodeAt(0));')
+html = (out / 'index.html').read_text(encoding='utf8')
+for name in ('nimbus.js','player.js'):
+    code = (out / name).read_text(encoding='utf8').replace('</script', r'<\/script')
+    html = html.replace('<script src="' + name + '"></script>',
+                        '<script>' + (assets if name == 'nimbus.js' else '') +
+                        '\n' + code + '\n</script>')
+(root / 'build' / 'Nimbus-Offline.html').write_text(html, encoding='utf8')

@@ -80,14 +80,15 @@ async function renderer(){
  gl.vertexAttribIPointer(4,1,gl.UNSIGNED_INT,32,28);
  gl.enable(gl.DEPTH_TEST);
  gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture());
- const response=await fetch('textures.json');
- if(!response.ok)throw Error('Could not load the texture list.');
- const paths=await response.json();
+ const paths=window.bundledTextures || await fetch('textures.json').then(response=>{
+    if(!response.ok)throw Error('Could not load the texture list.');
+    return response.json();
+ });
  gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,512,512,paths.length);
  let count=0;
  await Promise.all(paths.map(async(path,i)=>{
     const image=new Image();image.src=path;
-    try{await image.decode()}catch{throw Error('Texture unavailable: '+path)}
+    try{await image.decode()}catch{throw Error('Texture unavailable: '+(i+1))}
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,image);
     $('progress').value=++count;
     info.textContent='Loading textures · '+count+' / '+paths.length;
@@ -118,9 +119,9 @@ function failure(e){
  document.body.dataset.status='error';
 }
 async function run(){
- if(location.protocol==='file:')throw Error('Serve this folder over HTTP to load WebAssembly and textures.');
+ if(location.protocol==='file:'&&!window.bundledTextures)throw Error('Serve this folder over HTTP to load WebAssembly and textures.');
  if(!gl)throw Error('This game requires WebGL 2. Enable hardware acceleration and reload.');
- const [mod,draw]=await Promise.all([Nimbus(),renderer()]);
+ const [mod,draw]=await Promise.all([Nimbus(window.bundledWasm?{wasmBinary:window.bundledWasm}:{}),renderer()]);
  mod._startGame();
  const state=()=>mod._state(0);
  const release=()=>{for(let k=37;k<=40;k++)mod._key(k,0)};

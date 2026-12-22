@@ -8,7 +8,13 @@ const assert = require('node:assert/strict');
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
  try{
     await page.goto('http://127.0.0.1:8090/');
-    const scene=async name=>page.waitForSelector('body[data-status="'+name+'"]',{timeout:60000});
+    const scene=async name=>{
+       await page.waitForFunction(expected=>document.body.dataset.status===expected||
+            document.body.dataset.status==='error',name,{timeout:45000});
+       assert.equal(await page.locator('body').getAttribute('data-status'),name);
+       await page.locator('canvas').waitFor({state:'visible'});
+       console.log('Game state:',name);
+    };
     await scene('ready');
     await page.screenshot({path:'build/ready.png'});
     await page.keyboard.press('Enter');
@@ -27,6 +33,14 @@ const assert = require('node:assert/strict');
     await scene('playing');
     await page.keyboard.press('r');
     await scene('ready');
+    const {pathToFileURL}=require('node:url');
+    await page.goto(pathToFileURL('build/Nimbus-Offline.html').href);
+    await scene('ready');
+    await page.click('#go');
+    await scene('playing');
+    await page.keyboard.press('2');
+    await page.waitForFunction(()=>document.querySelector('#view').textContent==='Chase');
+    console.log('Standalone file passed');
     assert.deepEqual(errors,[]);
  }finally{
     console.log(await page.locator('#info').textContent());
