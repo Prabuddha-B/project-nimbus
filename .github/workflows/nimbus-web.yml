@@ -1,0 +1,51 @@
+name: Nimbus browser build
+on:
+  push:
+    branches: [web-port]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check native gameplay and browser geometry
+        run: |
+          g++ -std=c++17 -O2 tests/GameplayTests.cpp Game.cpp -o /tmp/game-tests
+          /tmp/game-tests
+          python3 web/build.py --prepare
+          g++ -std=c++17 -O2 -Iweb -Ibuild/browser-src build/browser-src/*.cpp web/Test.cpp -o /tmp/scene-tests
+          /tmp/scene-tests
+      - name: Build WebAssembly and game assets
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.15
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.15
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          python3 -m venv "$RUNNER_TEMP/images"
+          "$RUNNER_TEMP/images/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/images/bin/python" web/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nimbus-WebAssembly
+          path: build/browser/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Exercise WebGL 2 and game controls in Chromium
+        run: |
+          npm install --no-save --prefix web playwright-core@1.52.0
+          python3 -m http.server 8090 --bind 127.0.0.1 --directory build/browser &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node web/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Browser-test-frames
+          path: build/*.png
+          if-no-files-found: ignore
+          retention-days: 7
