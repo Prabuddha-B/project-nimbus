@@ -1,5 +1,7 @@
 name: Nimbus browser build
 on:
+  pull_request:
+    branches: [dev]
   push:
     branches: [web-port]
   workflow_dispatch:
