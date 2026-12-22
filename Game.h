@@ -20,6 +20,7 @@ extern float playerAngle; // Which way the player is facing
 // Snitch positional data
 extern float snitchX;
 extern float snitchZ;
+extern float currentSnitchAngle;
 
 // Smooth Physical Variables for Player Movement
 extern bool keyUp;
@@ -31,7 +32,9 @@ extern float currentSpeed;
 // Checks if a given X and Z coordinate is inside the elliptical pitch
 bool isInsidePitch(float targetX, float targetZ);
 
-// Physics update loop
+// Advance both actors at 60 simulation steps per second.
+void advanceGame(unsigned int elapsedMs);
+
 void updatePlayerMovement();
 
 // Resets all game variables for a new round

@@ -238,8 +238,6 @@ void drawStartScreenText() {
 // Display Method
 void display() {
 
-    updatePlayerMovement();
-
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glLoadIdentity();
@@ -400,6 +398,10 @@ void display() {
 
 
 void idle() {
+    static unsigned int previous = static_cast<unsigned int>(glutGet(GLUT_ELAPSED_TIME));
+    const unsigned int now = static_cast<unsigned int>(glutGet(GLUT_ELAPSED_TIME));
+    advanceGame(now - previous);
+    previous = now;
     glutPostRedisplay();
 }
 
@@ -461,8 +463,7 @@ int main(int argc, char** argv){
     glutKeyboardFunc(keyboard);
 	glutSpecialFunc(specialKeys);
     glutSpecialUpFunc(specialKeysUp);
-    glutIdleFunc(display);
-	glutIdleFunc(idle);
+    glutIdleFunc(idle);
 
 	initForest();
     
