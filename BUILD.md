@@ -34,3 +34,20 @@ checks.exe
 ```
 
 The tests compare simulated frame rates, exercise an exact waypoint hit and check the pitch boundary, reset, catch threshold, victory freeze and long-frame limit.
+
+## Portable Windows ZIP
+
+Open an **x86 Native Tools Command Prompt for VS 2022** in the repository root. Use PowerShell 7 with the x86 compiler environment inherited from that prompt.
+
+```bat
+set "NimbusDepsRoot=D:\Libraries\_OpenGL"
+pwsh -NoProfile -File .\Build-Portable.ps1
+```
+
+This packaging path builds optimized x86 code with the static C runtime (/MT). It compiles SOIL2 directly instead of using the Debug or Release libraries listed above. It needs these folders under the dependency root:
+
+- `SOIL2/includes` with SOIL2.c, image_DXT.c, image_helper.c, wfETC.c and their headers
+- `opengl/include/GL` with the original project GLUT headers
+- `glut-3.7.6-bin` with the matching glut32.lib, glut32.dll and README-win32.txt
+
+Use a fresh output directory on each run. The script refuses to overwrite a previous staging folder or ZIP. The output is `build/portable-x86/Project-Nimbus-Win32.zip`. Extract the entire folder and launch `Project_Nimbus.exe`. The bundled game uses the adjacent Textures folder, even when started from a different working directory. Windows supplies OpenGL and GLU.

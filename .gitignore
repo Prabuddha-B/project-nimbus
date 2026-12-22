@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # Local GLUT and SOIL2 installation
 /_OpenGL/
+
+# Portable game staging and ZIP
+/build/portable-x86/
