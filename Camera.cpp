@@ -105,7 +105,8 @@ void keyboard(unsigned char key, int x, int y){
         break;
 
     case 'r':
-        towerRotation += 5.0f;
+    case 'R':
+        resetGame();
         break;
 
     case '1':
@@ -127,10 +128,7 @@ void keyboard(unsigned char key, int x, int y){
         break;
     }
 
-    if (key == 'r' || key == 'R') {
-        resetGame();
-    }
-    
+
     glutPostRedisplay();
 }
 

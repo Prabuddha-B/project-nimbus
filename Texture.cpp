@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <glut.h>
 #include <SOIL2.h>
+#include <string>
 
 #include "Texture.h"
 
@@ -57,10 +58,28 @@ GLuint hufflepuffRoofTexture = 0;
 GLuint hufflepuffFlagTexture = 0;
 GLuint hufflepuffDeckTexture = 0;
 
-void loadTextures(){
+void loadTextures() {
+    const auto* raw = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+    const std::string extensions = std::string(" ") + (raw ? raw : "") + " ";
+    const auto hasExtension = [&extensions](const std::string& name) {
+        return extensions.find(" " + name + " ") != std::string::npos;
+    };
+
+    // SOIL2 defaults to GL_CLAMP_TO_EDGE, which requires OpenGL 1.2 or an extension.
+    const auto* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
+    const bool legacy = !version || std::string(version).find("1.0") == 0 ||
+                        std::string(version).find("1.1") == 0;
+    unsigned int flags = SOIL_FLAG_MIPMAPS;
+    if (legacy && !hasExtension("GL_EXT_texture_edge_clamp") &&
+                  !hasExtension("GL_SGIS_texture_edge_clamp")) {
+        flags |= SOIL_FLAG_TEXTURE_REPEATS;
+    }
+    const auto loadTexture = [flags](const char* path) {
+        return SOIL_load_OGL_texture(path, SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, flags);
+    };
 
     // -------------------- Grass ----------------------------------
-    grassTexture = SOIL_load_OGL_texture("Textures/grass.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    grassTexture = loadTexture("Textures/grass.jpg");
     glBindTexture(GL_TEXTURE_2D, grassTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -69,7 +88,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Tress ----------------------------------
-    treeTexture = SOIL_load_OGL_texture("Textures/tree.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    treeTexture = loadTexture("Textures/tree.png");
     glBindTexture(GL_TEXTURE_2D, treeTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -78,7 +97,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Sand ----------------------------------
-    sandTexture = SOIL_load_OGL_texture("Textures/sand.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    sandTexture = loadTexture("Textures/sand.jpg");
     glBindTexture(GL_TEXTURE_2D, sandTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -87,7 +106,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Metal ----------------------------------
-    metalTexture = SOIL_load_OGL_texture("Textures/metal.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    metalTexture = loadTexture("Textures/metal.jpg");
     glBindTexture(GL_TEXTURE_2D, metalTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -96,7 +115,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Wood ----------------------------------
-    woodTexture = SOIL_load_OGL_texture("Textures/wood.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    woodTexture = loadTexture("Textures/wood.jpg");
     glBindTexture(GL_TEXTURE_2D, woodTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -105,7 +124,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Banner ----------------------------------
-    bannerTexture = SOIL_load_OGL_texture("Textures/banner.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    bannerTexture = loadTexture("Textures/banner.png");
     glBindTexture(GL_TEXTURE_2D, bannerTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -114,22 +133,24 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Seats ----------------------------------
-    seatTexture = SOIL_load_OGL_texture("Textures/seats.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    seatTexture = loadTexture("Textures/seats.jpg");
     glBindTexture(GL_TEXTURE_2D, seatTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    // Apply Anisotropic Filtering to eliminate the distant green blur
-    GLfloat maxAniso = 0.0f;
-    glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAniso);
-    glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    if (hasExtension("GL_EXT_texture_filter_anisotropic") ||
+        hasExtension("GL_ARB_texture_filter_anisotropic")) {
+        GLfloat maxAniso = 1.0f;
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAniso);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    }
 
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Dirt ----------------------------------
-    dirtTexture = SOIL_load_OGL_texture("Textures/dirt.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    dirtTexture = loadTexture("Textures/dirt.jpg");
     glBindTexture(GL_TEXTURE_2D, dirtTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -138,7 +159,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Mountain ----------------------------------
-    mountainTexture = SOIL_load_OGL_texture("Textures/mountain.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    mountainTexture = loadTexture("Textures/mountain.png");
     glBindTexture(GL_TEXTURE_2D, mountainTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -148,7 +169,7 @@ void loadTextures(){
 
 
     // -------------------- Gryffindor Tower  --------------------
-    gryffindorTexture = SOIL_load_OGL_texture("Textures/gryffindorTower.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    gryffindorTexture = loadTexture("Textures/gryffindorTower.png");
     glBindTexture(GL_TEXTURE_2D, gryffindorTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -159,7 +180,7 @@ void loadTextures(){
 
     // -------------------- Gryffindor Roof --------------------
 
-    gryffindorRoofTexture = SOIL_load_OGL_texture("Textures/gryffindorRoof.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    gryffindorRoofTexture = loadTexture("Textures/gryffindorRoof.png");
     glBindTexture(GL_TEXTURE_2D, gryffindorRoofTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -170,7 +191,7 @@ void loadTextures(){
 
     // -------------------- Gryffindor Flag --------------------
 
-    gryffindorFlagTexture = SOIL_load_OGL_texture("Textures/gryffindorFlag.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    gryffindorFlagTexture = loadTexture("Textures/gryffindorFlag.png");
     glBindTexture(GL_TEXTURE_2D, gryffindorFlagTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -179,7 +200,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Gryffindor Deck --------------------
-    gryffindorDeckTexture = SOIL_load_OGL_texture("Textures/gryffindorDeck.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    gryffindorDeckTexture = loadTexture("Textures/gryffindorDeck.png");
     glBindTexture(GL_TEXTURE_2D, gryffindorDeckTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -190,7 +211,7 @@ void loadTextures(){
     
 
     // -------------------- Slytherin Tower  --------------------
-    slytherinTexture = SOIL_load_OGL_texture("Textures/slytherinTower.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    slytherinTexture = loadTexture("Textures/slytherinTower.png");
     glBindTexture(GL_TEXTURE_2D, slytherinTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -201,7 +222,7 @@ void loadTextures(){
 
     // -------------------- Slytherin Roof --------------------
 
-    slytherinRoofTexture = SOIL_load_OGL_texture("Textures/slytherinRoof.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    slytherinRoofTexture = loadTexture("Textures/slytherinRoof.png");
     glBindTexture(GL_TEXTURE_2D, slytherinRoofTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -212,7 +233,7 @@ void loadTextures(){
 
     // -------------------- Slytherin Flag --------------------
 
-    slytherinFlagTexture = SOIL_load_OGL_texture("Textures/slytherinFlag.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    slytherinFlagTexture = loadTexture("Textures/slytherinFlag.png");
     glBindTexture(GL_TEXTURE_2D, slytherinFlagTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -221,7 +242,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Slytherin Deck --------------------
-    slytherinDeckTexture = SOIL_load_OGL_texture("Textures/slytherinDeck.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    slytherinDeckTexture = loadTexture("Textures/slytherinDeck.png");
     glBindTexture(GL_TEXTURE_2D, slytherinDeckTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -233,7 +254,7 @@ void loadTextures(){
     
 
     // -------------------- Ravenclaw Tower  --------------------
-    ravenclawTexture = SOIL_load_OGL_texture("Textures/ravenclawTower.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    ravenclawTexture = loadTexture("Textures/ravenclawTower.png");
     glBindTexture(GL_TEXTURE_2D, ravenclawTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -244,7 +265,7 @@ void loadTextures(){
 
     // -------------------- Ravenclaw Roof --------------------
 
-    ravenclawRoofTexture = SOIL_load_OGL_texture("Textures/ravenclawRoof.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    ravenclawRoofTexture = loadTexture("Textures/ravenclawRoof.png");
     glBindTexture(GL_TEXTURE_2D, ravenclawRoofTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -255,7 +276,7 @@ void loadTextures(){
 
     // -------------------- Ravenclaw Flag --------------------
 
-    ravenclawFlagTexture = SOIL_load_OGL_texture("Textures/ravenclawFlag.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    ravenclawFlagTexture = loadTexture("Textures/ravenclawFlag.png");
     glBindTexture(GL_TEXTURE_2D, ravenclawFlagTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -264,7 +285,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Ravenclaw Deck --------------------
-    ravenclawDeckTexture = SOIL_load_OGL_texture("Textures/ravenclawDeck.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    ravenclawDeckTexture = loadTexture("Textures/ravenclawDeck.png");
     glBindTexture(GL_TEXTURE_2D, ravenclawDeckTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -276,7 +297,7 @@ void loadTextures(){
    
 
     // -------------------- Hufflepuff Tower  --------------------
-    hufflepuffTexture = SOIL_load_OGL_texture("Textures/hufflepuffTower.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    hufflepuffTexture = loadTexture("Textures/hufflepuffTower.png");
     glBindTexture(GL_TEXTURE_2D, hufflepuffTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -287,7 +308,7 @@ void loadTextures(){
 
     // -------------------- Hufflepuff Roof --------------------
 
-    hufflepuffRoofTexture = SOIL_load_OGL_texture("Textures/hufflepuffRoof.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    hufflepuffRoofTexture = loadTexture("Textures/hufflepuffRoof.png");
     glBindTexture(GL_TEXTURE_2D, hufflepuffRoofTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -298,7 +319,7 @@ void loadTextures(){
 
     // -------------------- Hufflepuff Flag --------------------
 
-    hufflepuffFlagTexture = SOIL_load_OGL_texture("Textures/hufflepuffFlag.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    hufflepuffFlagTexture = loadTexture("Textures/hufflepuffFlag.png");
     glBindTexture(GL_TEXTURE_2D, hufflepuffFlagTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -307,7 +328,7 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
     // -------------------- Hufflepuff Deck --------------------
-    hufflepuffDeckTexture = SOIL_load_OGL_texture("Textures/hufflepuffDeck.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    hufflepuffDeckTexture = loadTexture("Textures/hufflepuffDeck.png");
     glBindTexture(GL_TEXTURE_2D, hufflepuffDeckTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -318,7 +339,7 @@ void loadTextures(){
 
 	// -------------------- Castle Texture --------------------
     // Must use SOIL_LOAD_RGBA instead of AUTO to load the transparency channel
-    castleTexture = SOIL_load_OGL_texture("Textures/castle.png", SOIL_LOAD_RGBA, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    castleTexture = SOIL_load_OGL_texture("Textures/castle.png", SOIL_LOAD_RGBA, SOIL_CREATE_NEW_ID, flags);
     glBindTexture(GL_TEXTURE_2D, castleTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP); 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
@@ -327,14 +348,14 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
 	// -------------------- Sky Textures --------------------
-    daySkyTexture = SOIL_load_OGL_texture("Textures/daySky.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    daySkyTexture = loadTexture("Textures/daySky.jpg");
     glBindTexture(GL_TEXTURE_2D, daySkyTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP); 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    nightSkyTexture = SOIL_load_OGL_texture("Textures/nightSky.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    nightSkyTexture = loadTexture("Textures/nightSky.png");
     glBindTexture(GL_TEXTURE_2D, nightSkyTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
@@ -344,49 +365,49 @@ void loadTextures(){
     glBindTexture(GL_TEXTURE_2D, 0);
 
 	// -------------------- Car Textures --------------------
-    carBodyTexture = SOIL_load_OGL_texture("Textures/carBody.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    carBodyTexture = loadTexture("Textures/carBody.png");
     glBindTexture(GL_TEXTURE_2D, carBodyTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    carWindowTexture = SOIL_load_OGL_texture("Textures/carWindow.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    carWindowTexture = loadTexture("Textures/carWindow.png");
     glBindTexture(GL_TEXTURE_2D, carWindowTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    carTireTexture = SOIL_load_OGL_texture("Textures/tire.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    carTireTexture = loadTexture("Textures/tire.png");
     glBindTexture(GL_TEXTURE_2D, carTireTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   
 	// -------------------- Player Textures --------------------
-    capeTexture = SOIL_load_OGL_texture("Textures/capeTexture.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    capeTexture = loadTexture("Textures/capeTexture.png");
     glBindTexture(GL_TEXTURE_2D, capeTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    legsTexture = SOIL_load_OGL_texture("Textures/legsTexture.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    legsTexture = loadTexture("Textures/legsTexture.png");
     glBindTexture(GL_TEXTURE_2D, legsTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    handsTexture = SOIL_load_OGL_texture("Textures/handsTexture.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    handsTexture = loadTexture("Textures/handsTexture.png");
     glBindTexture(GL_TEXTURE_2D, handsTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    headTexture = SOIL_load_OGL_texture("Textures/headTexture.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    headTexture = loadTexture("Textures/headTexture.png");
     glBindTexture(GL_TEXTURE_2D, headTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    bodyTexture = SOIL_load_OGL_texture("Textures/bodyTexture.png", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
+    bodyTexture = loadTexture("Textures/bodyTexture.png");
     glBindTexture(GL_TEXTURE_2D, bodyTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-    bristlesTexture = SOIL_load_OGL_texture("Textures/bristlesTexture.jpg", SOIL_LOAD_AUTO, SOIL_CREATE_NEW_ID, SOIL_FLAG_MIPMAPS);
-    glBindTexture(GL_TEXTURE_2D, legsTexture);
+    bristlesTexture = loadTexture("Textures/bristlesTexture.jpg");
+    glBindTexture(GL_TEXTURE_2D, bristlesTexture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }

@@ -1,6 +1,7 @@
 #include<windows.h>
 #include <glut.h>
 #include <cmath>
+#include <string>
 
 #include "Ground.h"
 #include "Camera.h"
@@ -238,8 +239,6 @@ void drawStartScreenText() {
 // Display Method
 void display() {
 
-    updatePlayerMovement();
-
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glLoadIdentity();
@@ -400,6 +399,10 @@ void display() {
 
 
 void idle() {
+    static unsigned int previous = static_cast<unsigned int>(glutGet(GLUT_ELAPSED_TIME));
+    const unsigned int now = static_cast<unsigned int>(glutGet(GLUT_ELAPSED_TIME));
+    advanceGame(now - previous);
+    previous = now;
     glutPostRedisplay();
 }
 
@@ -444,7 +447,22 @@ void init() {
     loadTextures();
 }
 
+// A portable build can be launched from a shortcut or a different working directory.
+// Visual Studio builds still use the project's working directory when assets are elsewhere.
+static void useBundledAssets() {
+    wchar_t path[32768];
+    const DWORD size = GetModuleFileNameW(nullptr, path, 32768);
+    if (size == 0 || size >= 32768) return;
+    const std::wstring exe(path, size);
+    const std::wstring folder = exe.substr(0, exe.find_last_of(L'\\'));
+    const DWORD attributes = GetFileAttributesW((folder + L"\\Textures").c_str());
+    if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        SetCurrentDirectoryW(folder.c_str());
+    }
+}
+
 int main(int argc, char** argv){
+    useBundledAssets();
 
     glutInit(&argc, argv);
 
@@ -461,8 +479,7 @@ int main(int argc, char** argv){
     glutKeyboardFunc(keyboard);
 	glutSpecialFunc(specialKeys);
     glutSpecialUpFunc(specialKeysUp);
-    glutIdleFunc(display);
-	glutIdleFunc(idle);
+    glutIdleFunc(idle);
 
 	initForest();
     

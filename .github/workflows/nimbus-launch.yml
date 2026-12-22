@@ -1,0 +1,68 @@
+name: Nimbus launch
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [launch/nimbus-site, showcase]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: docs
+      - name: Validate launch page and navigation
+        run: |
+          node <<'JS'
+          const fs = require('fs'), vm = require('vm'), assert = require('assert');
+          const s = fs.readFileSync('docs/index.html','utf8');
+          assert(fs.statSync('docs/layout.css').size>10000);
+          for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+          for(const m of s.matchAll(/href="#([^"]+)"/g))assert(s.includes('id="'+m[1]+'"'));
+          assert.equal(s.split('https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1/Project-Nimbus-Win32.zip').length-1,4);
+          assert.equal([...s.matchAll(/loadRepoTexture\('([^']+)'/g)].length,17);
+          assert(s.includes("location.assign('demo.html')")&&s.includes('trailer.mp4')&&s.includes('soundTrack.m4a'));
+          JS
+      - name: Assemble verified site from release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/showcase'
+        run: |
+          set -euo pipefail
+          url=https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1
+          curl -fLsS --retry 4 "$url/launch.zip" -o launch.zip
+          curl -fLsS --retry 4 "$url/Project-Nimbus-Win32.zip" -o game.zip
+          echo '568253c80195ffcb43fcecb221e094bfb2faaa84650acc363d64546a2a2af28b  launch.zip' | sha256sum -c -
+          echo 'b1eae1f847cfa77eaff6d6ce06ea426ec63abbbef313fc265c15885b27eed427  game.zip' | sha256sum -c -
+          unzip -tq game.zip
+          unzip -q launch.zip -d public
+          cp docs/index.html docs/layout.css public/
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path('public')
+          page=(root/'index.html').read_text()
+          files=['demo.html','three.min.js','crest.png','trailer.mp4','soundTrack.m4a','inter.ttf','cinzel.ttf']
+          files+=['Textures/'+n for n in re.findall(r"loadRepoTexture\('([^']+)'",page)]
+          for f in files: assert (root/f).stat().st_size>0,f
+          assert not list(root.rglob('*.zip'))
+          print('Checked',len(files),'assets')
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/showcase'
+        with:
+          path: public
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/showcase'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

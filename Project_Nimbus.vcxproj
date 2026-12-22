@@ -69,20 +69,33 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros">
+    <NimbusDepsRoot Condition="'$(NimbusDepsRoot)'==''">$(ProjectDir)_OpenGL</NimbusDepsRoot>
+    <NimbusPlatformRoot>$(NimbusDepsRoot)</NimbusPlatformRoot>
+    <NimbusPlatformRoot Condition="'$(Platform)'=='x64'">$(NimbusDepsRoot)\x64</NimbusPlatformRoot>
+    <NimbusSoilLibrary Condition="'$(Configuration)'=='Debug'">soil2-debug.lib</NimbusSoilLibrary>
+    <NimbusSoilLibrary Condition="'$(Configuration)'=='Release'">soil2.lib</NimbusSoilLibrary>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(NimbusPlatformRoot)\SOIL2\includes;$(NimbusPlatformRoot)\opengl\include\GL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(NimbusPlatformRoot)\SOIL2\lib;$(NimbusPlatformRoot)\opengl\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;glu32.lib;glut32.lib;$(NimbusSoilLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\Users\prabu\Downloads\_OpenGL\SOIL2\includes;C:\Users\prabu\Downloads\_OpenGL\opengl\include\GL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Users\prabu\Downloads\_OpenGL\SOIL2\lib;C:\Users\prabu\Downloads\_OpenGL\opengl\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glu32.lib;glut32.lib;soil2-debug.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">

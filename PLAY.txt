@@ -1,0 +1,24 @@
+PROJECT NIMBUS   |   WINDOWS   |   PORTABLE x86
+
+Extract the entire ZIP before starting Project_Nimbus.exe.
+Keep the Textures folder and glut32.dll beside the executable.
+No Visual Studio installation is required.
+
+Enter     Start a match
+Arrows    Accelerate, brake, reverse and steer
+1 / 2 / 3 Free camera, chase camera and overhead view
+W A S D   Move the free camera
+Q / E     Raise or lower the free camera
+Z         Switch between day and night
+R         Reset the match
+Alt+F4    Exit
+
+Catch the Golden Snitch by flying within 2.5 units.
+If textures are missing, check that you extracted the full folder.
+
+By Prabuddha Bandara
+https://github.com/Prabuddha-B/project-nimbus
+
+Uses OpenGL and GLU from Windows, GLUT for Win32 (see README-win32.txt),
+and SOIL2 by Martin Lucas Golini, based on Jonathan Dummer's SOIL and
+Sean Barrett's stb_image. This is an unofficial fan project.

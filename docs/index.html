@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Nimbus — 3D Broomstick-Chase Game</title>
+    <link rel="stylesheet" href="layout.css">
+    <link rel="preload" href="cinzel.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="inter.ttf" as="font" type="font/ttf" crossorigin>
+    
+    <script src="three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            background-color: #050407;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050407;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-serif-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Fixed 3D Stadium Canvas */
+        #stadium-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            cursor: default;
+        }
+        #stadium-canvas.free-mode {
+            cursor: grab;
+        }
+        #stadium-canvas.free-mode:active {
+            cursor: grabbing;
+        }
+
+        /* Subtle Atmospheric Vignette for Cinema & Text Readability */
+        #cinema-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 36%, rgba(6, 5, 8, 0.62) 100%);
+            transition: background 0.8s ease;
+        }
+        body.day-mode #cinema-vignette {
+            background: radial-gradient(circle at center, transparent 42%, rgba(15, 23, 42, 0.34) 100%);
+        }
+
+        /* Subtle Glass Elements (Only for interactive icon buttons & pills) */
+        .glass-icon-btn {
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        .glass-icon-btn:hover {
+            transform: translateY(-1px) scale(1.04);
+            background: rgba(251, 191, 36, 0.22);
+            border-color: rgba(251, 191, 36, 0.6);
+        }
+
+        /* In-Environment Typography */
+        .env-text {
+            text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92), 0 1px 6px rgba(0, 0, 0, 0.95);
+            transition: color 0.6s ease, text-shadow 0.6s ease;
+        }
+        body.day-mode .env-text {
+            text-shadow: 0 3px 22px rgba(9, 15, 29, 0.82), 0 1px 5px rgba(9, 15, 29, 0.9);
+        }
+
+        /* Frosted Gradient Scrims for High Readability */
+        .env-scrim-left {
+            background: linear-gradient(90deg, rgba(6, 5, 8, 0.82) 0%, rgba(6, 5, 8, 0.52) 65%, rgba(6, 5, 8, 0.08) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-left: 2px solid rgba(251, 191, 36, 0.45);
+            transition: background 0.8s ease;
+        }
+        body.day-mode .env-scrim-left {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.44) 65%, rgba(15, 23, 42, 0.06) 100%);
+        }
+
+        .env-scrim-right {
+            background: linear-gradient(270deg, rgba(6, 5, 8, 0.82) 0%, rgba(6, 5, 8, 0.52) 65%, rgba(6, 5, 8, 0.08) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 2px solid rgba(251, 191, 36, 0.45);
+            transition: background 0.8s ease;
+        }
+        body.day-mode .env-scrim-right {
+            background: linear-gradient(270deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.44) 65%, rgba(15, 23, 42, 0.06) 100%);
+        }
+
+        .env-scrim-center {
+            background: rgba(6, 5, 8, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            transition: background 0.8s ease, border-color 0.8s ease;
+        }
+        body.day-mode .env-scrim-center {
+            background: rgba(15, 23, 42, 0.66);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Buttons */
+        .btn-amber {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #0b101b;
+            box-shadow: 0 6px 24px rgba(251, 191, 36, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-amber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(251, 191, 36, 0.5);
+            filter: brightness(1.06);
+        }
+
+        /* Keycaps */
+        kbd {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.18rem 0.45rem;
+            border-radius: 0.35rem;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+            white-space: nowrap;
+        }
+
+        /* Scroll Story Layer */
+        #scroll-content {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        #scroll-content.ui-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+        }
+        .story-section {
+            min-height: 112vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 6rem 1.5rem;
+            position: relative;
+        }
+        .story-block {
+            pointer-events: auto;
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+        .story-block.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Wind Speed Streaks Overlay */
+        #wind-streaks {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at center, transparent 42%, rgba(251, 191, 36, 0.09) 100%);
+            transition: opacity 0.15s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .story-block {
+                transition: opacity 0.2s ease;
+                transform: none !important;
+            }
+            .animate-bounce, .animate-pulse {
+                animation: none !important;
+            }
+        }
+
+        /* Bubble-break split animation for Download / Play Online */
+        @keyframes bubbleBreak {
+            0% {
+                opacity: 0.4;
+                transform: scale(0.88);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0);
+            }
+        }
+        .bubble-break-anim {
+            animation: bubbleBreak 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Live 3D Quidditch Stadium Background -->
+    <div id="stadium-canvas"></div>
+    <div id="cinema-vignette"></div>
+    <div id="wind-streaks"></div>
+
+    <!-- ============================================================
+         MINIMAL HEADER (Icon-Only Controls, Top-Right)
+         ============================================================ -->
+    <header id="mini-hud" class="fixed top-0 right-0 z-40 flex items-center gap-2.5 p-4 sm:p-6 pointer-events-none">
+        <button type="button" id="music" title="Play soundtrack" aria-label="Play soundtrack" aria-pressed="false" class="pointer-events-auto glass-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-amber-200">
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 4 5 9H2v6h3l6 5z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <audio id="music-track" src="soundTrack.m4a" loop preload="none"></audio>
+        <button id="hud-daynight" class="pointer-events-auto glass-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-amber-200" title="Toggle Day / Night (Z)" aria-label="Toggle Day / Night">
+            <svg id="icon-moon" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+            <svg id="icon-sun" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+            </svg>
+        </button>
+
+        <a href="https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1/Project-Nimbus-Win32.zip" download rel="noopener" class="pointer-events-auto glass-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-amber-300" title="Download Game (.zip)" aria-label="Download Game">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+            </svg>
+        </a>
+    </header>
+
+    <!-- Free Explore Exit Pill -->
+    <button id="exit-free-btn" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden glass-icon-btn rounded-full px-5 py-2.5 text-xs font-medium tracking-wider uppercase text-amber-300 border-amber-400/50">
+        Return to Experience
+    </button>
+
+    <!-- ============================================================
+         SCROLL-DRIVEN IN-ENVIRONMENT STORY
+         ============================================================ -->
+    <main id="scroll-content">
+        <!-- SECTION 0: PARTICLE INTRO / LOADING HERO (Freezes on NIMBUS crest after textures load) -->
+        <section id="section-hero" data-section="0" class="story-section justify-center text-center min-h-[100vh] p-0 relative overflow-hidden bg-[#050407]" style="pointer-events: auto;">
+            <!-- Interactive 3D Particle Crest Canvas (nimbus_particle_intro_outro) -->
+            <canvas id="hero-particle-canvas" class="block absolute inset-0 w-full h-full z-0"></canvas>
+
+            <!-- Subtle Cinematic Letterbox & Anamorphic Glow -->
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/90 to-transparent z-[1]"></div>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/55 to-transparent z-[1]"></div>
+            <div class="pointer-events-none absolute inset-x-0 top-[42%] h-[1px] bg-gradient-to-r from-transparent via-[#f0dca8]/15 to-transparent z-[1]"></div>
+
+            <!-- Loading Readout (Shown while tower textures load, fades out when frozen on NIMBUS crest) -->
+            <div id="loader-readout" class="pointer-events-none absolute bottom-12 sm:bottom-16 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 w-64 sm:w-80 transition-opacity duration-500">
+                <div id="loader-pct" class="font-serif-title text-2xl sm:text-3xl tracking-[0.28em] text-[#e8d5b0] font-medium">
+                    0%
+                </div>
+                <div class="w-full h-[2px] bg-white/15 overflow-hidden rounded-full">
+                    <div id="loader-bar" class="h-full bg-gradient-to-r from-[#8f6f3d] via-[#f0dca8] to-[#8f6f3d] rounded-full transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div id="loader-status" class="text-[10px] uppercase tracking-[0.35em] text-[#c7b493]/85 text-center">
+                    Loading House Towers
+                </div>
+            </div>
+
+            <!-- Bottom-Centered Hero Action Controls (Reveals after loading completes & crest freezes) -->
+            <div id="hero-actions" class="relative z-10 mt-auto mb-10 sm:mb-14 flex flex-col items-center justify-center px-4 w-full opacity-0 translate-y-4 transition-all duration-700 pointer-events-none">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <!-- Primary Button: Watch Trailer -->
+                    <button id="open-trailer-btn" type="button" class="group relative w-72 sm:w-80 flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#b88f4c] via-[#e4c887] to-[#b88f4c] text-[#0c0905] font-medium text-xs sm:text-sm uppercase tracking-[0.22em] shadow-[0_6px_26px_rgba(218,178,108,0.34)] hover:shadow-[0_0_44px_rgba(240,210,140,0.8)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 fill-current transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Watch Trailer</span>
+                    </button>
+
+                    <!-- Bubble-Break Split Action: Hover/Tap breaks into Download | Play Online -->
+                    <div id="hero-split-wrap" class="relative w-72 sm:w-80 flex items-center justify-center">
+                        <button id="hero-split-default" type="button" class="group w-full flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full border border-[#e2c68c]/50 bg-[#0e0b0f]/75 backdrop-blur-md text-[#f2e2c2] font-medium text-xs sm:text-sm uppercase tracking-[0.22em] shadow-[0_4px_22px_rgba(0,0,0,0.55)] hover:shadow-[0_0_32px_rgba(226,198,140,0.55)] transition-all duration-300 cursor-pointer whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                            <span id="hero-split-label">Download</span>
+                        </button>
+
+                        <div id="hero-split-actions" class="hidden w-full flex items-center gap-2 bubble-break-anim">
+                            <a id="hero-download-link" href="https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1/Project-Nimbus-Win32.zip" download rel="noopener" class="group flex-1 flex items-center justify-center gap-1.5 px-1 py-3.5 rounded-full border border-[#f5dfa9]/70 bg-[#1a130b]/85 backdrop-blur-md text-[#fff2d2] font-medium text-xs uppercase tracking-[0.12em] shadow-[0_0_28px_rgba(226,198,140,0.45)] hover:bg-[#e2c68c]/25 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                                <span>Download</span>
+                            </a>
+                            <button id="hero-play-online-btn" type="button" class="group flex-1 flex items-center justify-center gap-1.5 px-1 py-3.5 rounded-full border border-[#e2c68c]/55 bg-[#0e0b0f]/85 backdrop-blur-md text-[#f2e2c2] font-medium text-xs uppercase tracking-[0.12em] shadow-[0_0_26px_rgba(218,178,108,0.35)] hover:bg-[#e2c68c]/20 hover:border-[#f5dfa9] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer whitespace-nowrap">
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18 14.5 14.5 0 000-18z"/></svg>
+                                <span>Play Online</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scroll prompt to enter the stadium -->
+                <a href="#section-game" class="mt-6 flex flex-col items-center gap-1.5 text-amber-200/90 hover:text-amber-200 transition-colors cursor-pointer">
+                    <span class="text-[10px] uppercase tracking-[0.35em]">Scroll to enter the arena</span>
+                    <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 1: THE CHASE -->
+        <section id="section-game" data-section="1" class="story-section justify-start md:pl-16 lg:pl-28">
+            <div class="story-block max-w-md env-scrim-left py-8 px-7 rounded-2xl">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 env-text mb-3">01 — The Chase</div>
+                <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white env-text leading-tight">
+                    A Living Pitch
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed env-text font-light">
+                    Step onto the pitch as the <strong class="text-amber-300 font-medium">Seeker</strong>. The Golden Snitch thinks for itself—picking random waypoints, darting like an insect, and actively evading you the moment you close in.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-amber-200 env-text">
+                    <span>✦ Smart AI Snitch</span>
+                    <span>✦ Momentum Flight</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HOUSE TOWERS (Dedicated Scroll) -->
+        <section id="section-towers" data-section="2" class="story-section justify-end md:pr-16 lg:pr-28">
+            <div class="story-block max-w-md env-scrim-right py-8 px-7 rounded-2xl text-right">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 env-text mb-3">02 — The Stands</div>
+                <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white env-text leading-tight">
+                    House Towers
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed env-text font-light">
+                    Gryffindor, Slytherin, Ravenclaw, and Hufflepuff towers loom over the stepped wooden stands with textured stone shafts, waving fabric flags, and glowing viewing decks.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: GOAL HOOPS (Dedicated Scroll) -->
+        <section id="section-hoops" data-section="3" class="story-section justify-start md:pl-16 lg:pl-28">
+            <div class="story-block max-w-md env-scrim-left py-8 px-7 rounded-2xl">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 env-text mb-3">03 — The Pitch Ends</div>
+                <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white env-text leading-tight">
+                    Goal Hoops
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed env-text font-light">
+                    Three towering golden hoops rise above the sand goal zones at each end of the arena, casting real-time shadows across the mowed elliptical pitch.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 4: FLYING CAR (Does NOT change theme) -->
+        <section id="section-car" data-section="4" class="story-section justify-end md:pr-16 lg:pr-28">
+            <div class="story-block max-w-md env-scrim-right py-8 px-7 rounded-2xl text-right">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 env-text mb-3">04 — Above the Forest</div>
+                <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white env-text leading-tight">
+                    The Flying Car
+                </h2>
+                <p class="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed env-text font-light">
+                    The enchanted Flying Car sweeps above the surrounding pine forest and jagged peaks, illuminating the night mist with its glowing headlight beams.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: 3-PHASE GAME FLOW (Auto-switches to Light / Day Mode) -->
+        <section id="section-flow" data-section="5" class="story-section justify-center">
+            <div class="story-block max-w-5xl w-full mx-auto env-scrim-center rounded-3xl p-8 sm:p-12">
+                <div class="text-center mb-10 sm:mb-12">
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 env-text mb-2">05 — Tactical Overview</div>
+                    <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-white env-text">The 3-Phase Game Flow</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10">
+                    <div class="border-l-2 border-amber-400/60 pl-5">
+                        <div class="text-[10px] font-semibold tracking-[0.28em] text-amber-400 mb-2">01 — READY</div>
+                        <h3 class="font-serif-title text-xl font-semibold text-white">Enter the Stadium</h3>
+                        <p class="mt-2.5 text-sm text-slate-100 leading-relaxed font-light">
+                            Take in the stands, towers, and mountain range, then press <kbd>Enter</kbd> to launch into the pitch.
+                        </p>
+                    </div>
+                    <div class="border-l-2 border-amber-400 pl-5">
+                        <div class="text-[10px] font-semibold tracking-[0.28em] text-amber-400 mb-2">02 — CHASE</div>
+                        <h3 class="font-serif-title text-xl font-semibold text-white">Cut Off the Snitch</h3>
+                        <p class="mt-2.5 text-sm text-slate-100 leading-relaxed font-light">
+                            Carve tight arcs with momentum-based flight, stay inside the arena walls, and shift lighting on the fly.
+                        </p>
+                    </div>
+                    <div class="border-l-2 border-amber-400/60 pl-5">
+                        <div class="text-[10px] font-semibold tracking-[0.28em] text-amber-400 mb-2">03 — VICTORY</div>
+                        <h3 class="font-serif-title text-xl font-semibold text-white">Capture &amp; Freeze-Frame</h3>
+                        <p class="mt-2.5 text-sm text-slate-100 leading-relaxed font-light">
+                            Fly into the Snitch’s capture zone for a dramatic hero camera shot. Press <kbd>R</kbd> to reset instantly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: FEATURES & CONTROLS -->
+        <section id="section-features" data-section="6" class="story-section justify-center">
+            <div class="story-block max-w-5xl w-full mx-auto env-scrim-center rounded-3xl p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-12">
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 mb-2">06 — Engine Details</div>
+                    <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-white">Key Features</h2>
+                    <ul class="mt-6 space-y-5 text-sm text-slate-100 font-light">
+                        <li class="flex gap-3.5">
+                            <span class="text-amber-400">✦</span>
+                            <div><strong class="text-white font-medium">3 Camera Modes:</strong> Swap between Free Roam (<kbd>1</kbd>), Chase Cam (<kbd>2</kbd>), and Tactical Top-Down (<kbd>3</kbd>).</div>
+                        </li>
+                        <li class="flex gap-3.5">
+                            <span class="text-amber-400">✦</span>
+                            <div><strong class="text-white font-medium">Dynamic Sun &amp; Atmosphere:</strong> Toggle Day/Midnight fog with <kbd>Z</kbd>, or move the sun in real time across the grass.</div>
+                        </li>
+                        <li class="flex gap-3.5">
+                            <span class="text-amber-400">✦</span>
+                            <div><strong class="text-white font-medium">Living Details:</strong> Rippling cape physics, waving tower flags, floating lanterns, and the flying car with headlight beams.</div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-[0.32em] text-amber-400 mb-2">07 — Key Bindings</div>
+                    <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-white">Controls</h2>
+                    <div class="mt-6 grid grid-cols-2 gap-y-3.5 gap-x-6 text-xs text-slate-100">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Start</span><kbd>Enter</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Fly</span><kbd>Arrow Keys</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Cameras</span><kbd>1 / 2 / 3</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Restart</span><kbd>R</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Day / Night</span><kbd>Z</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Free-Cam</span><kbd>W/A/S/D/Q/E</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Move Sun</span><kbd>I/J/K/L/U/O</kbd></div>
+                        <div class="flex items-center justify-between border-b border-white/15 pb-2"><span>Visuals</span><kbd>P / G / X</kbd></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: FINAL CTA -->
+        <section id="section-cta" data-section="7" class="story-section justify-center text-center min-h-[100vh]">
+            <div class="story-block max-w-2xl mx-auto env-scrim-center rounded-3xl px-8 py-12 sm:px-14 sm:py-14">
+                <div class="text-[11px] uppercase tracking-[0.35em] text-amber-300 env-text mb-4">
+                    Project Nimbus
+                </div>
+                <h2 class="font-serif-title text-4xl sm:text-6xl font-bold text-white env-text">
+                    Ready to Take Flight?
+                </h2>
+                <p class="mt-5 text-sm sm:text-base text-slate-100 max-w-md mx-auto env-text font-light">
+                    Download Project Nimbus now and chase the Golden Snitch on your PC.
+                </p>
+
+                <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1/Project-Nimbus-Win32.zip" download rel="noopener" class="btn-amber w-full sm:w-auto rounded-full px-8 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-2.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                        <span>Download Game</span>
+                    </a>
+                    <button id="explore-freely-btn" class="glass-icon-btn w-full sm:w-auto rounded-full px-7 py-3.5 text-xs sm:text-sm font-medium uppercase tracking-[0.14em] text-amber-200">
+                        Explore Arena Freely
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRADITIONAL FOOTER (Very End of Site, After "READY TO TAKE FLIGHT?") -->
+        <footer id="site-footer" class="relative z-20 w-full bg-[#060508]/95 backdrop-blur-md border-t border-amber-400/20 text-slate-300" style="pointer-events: auto;">
+            <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Brand & Developer Info -->
+                <div class="space-y-4">
+                    <div class="font-serif-title text-xl tracking-[0.22em] text-amber-300 font-semibold">
+                        PROJECT NIMBUS
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed font-light">
+                        A 3D broomstick-chase arena experience featuring a smart AI Golden Snitch, textured house towers, dynamic day/night skies, and real-time flight physics.
+                    </p>
+                    <div class="pt-2 text-xs text-slate-400">
+                        Developed by <span class="text-white font-medium">Prabuddha Bandara</span>
+                    </div>
+                </div>
+
+                <!-- Key Pass / Revisit Sections -->
+                <div class="space-y-4">
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.28em] text-amber-400">
+                        Arena Key Pass
+                    </h3>
+                    <ul class="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm text-slate-300 font-light">
+                        <li><a href="#section-hero" class="hover:text-amber-300 transition-colors">Intro Crest</a></li>
+                        <li><a href="#section-game" class="hover:text-amber-300 transition-colors">The Chase</a></li>
+                        <li><a href="#section-towers" class="hover:text-amber-300 transition-colors">House Towers</a></li>
+                        <li><a href="#section-hoops" class="hover:text-amber-300 transition-colors">Goal Hoops</a></li>
+                        <li><a href="#section-car" class="hover:text-amber-300 transition-colors">Flying Car</a></li>
+                        <li><a href="#section-flow" class="hover:text-amber-300 transition-colors">Game Flow</a></li>
+                        <li><a href="#section-features" class="hover:text-amber-300 transition-colors">Controls</a></li>
+                        <li><a href="#section-cta" class="hover:text-amber-300 transition-colors">Download</a></li>
+                    </ul>
+                </div>
+
+                <!-- Connect & Source Links -->
+                <div class="space-y-4">
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.28em] text-amber-400">
+                        Developer &amp; Source
+                    </h3>
+                    <div class="flex flex-col gap-3 text-sm">
+                        <a href="https://www.linkedin.com/in/prabuddhabandara/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-slate-300 hover:text-amber-300 transition-colors">
+                            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                            <span>LinkedIn — Prabuddha Bandara</span>
+                        </a>
+                        <a href="https://github.com/Prabuddha-B/project-nimbus" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-slate-300 hover:text-amber-300 transition-colors">
+                            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                            <span>GitHub — project-nimbus</span>
+                        </a>
+                        <a href="https://github.com/Prabuddha-B/project-nimbus/releases/download/v1.0.1/Project-Nimbus-Win32.zip" download rel="noopener noreferrer" class="flex items-center gap-3 text-slate-300 hover:text-amber-300 transition-colors">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                            <span>Direct Download (.zip)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 py-5 px-6 text-center text-xs text-slate-500">
+                &copy; 2026 Project Nimbus &middot; Built by Prabuddha Bandara.
+            </div>
+        </footer>
+    </main>
+
+    <!-- Cinematic Trailer Modal Overlay -->
+    <div id="trailer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-lg p-4 sm:p-8">
+        <div id="trailer-modal-card" class="relative w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-[#e2c68c]/35 bg-[#09070a] shadow-[0_0_80px_rgba(218,178,108,0.22)] flex flex-col items-center justify-center">
+            <button id="close-trailer-btn" type="button" aria-label="Close trailer" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/60 border border-white/15 text-[#f2e2c2] hover:border-[#e2c68c]/60 hover:shadow-[0_0_20px_rgba(218,178,108,0.4)] transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <video id="film" controls playsinline preload="none" src="trailer.mp4" class="absolute inset-0 w-full h-full bg-black" aria-label="Project Nimbus full trailer"></video>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. REAL ASSET LOADING COORDINATOR (Waits for 4 House Towers)
+        // ============================================================
+        if(!window.THREE){document.getElementById('loader-status').innerHTML='Connect to the internet · <button style="pointer-events:auto" onclick="location.reload()">Retry</button>';throw Error('Three.js unavailable')}
+        const loaderState = {
+            assetsReady: false,
+            itemsLoaded: 0,
+            itemsTotal: 17,
+            frozen: false
+        };
+
+        const pendingTextures=[];
+        const loadingManager = new THREE.LoadingManager();
+        const root=document.documentElement;
+        
+        root.style.overflow='hidden';
+        document.getElementById('scroll-content').inert=true;
+        let filmOpen=false, warmed=false;
+        function failLoad(error){
+            console.error(error);
+            loaderState.failed=true;
+            document.getElementById('scroll-content').inert=false;
+            const el=document.getElementById('loader-status');
+            el.textContent='Arena unavailable · ';
+            el.style.pointerEvents='auto';
+            const retry=document.createElement('button');
+            retry.textContent='Retry';retry.onclick=()=>location.reload();el.append(retry);
+        }
+        const music=document.getElementById('music-track'), musicBtn=document.getElementById('music');
+        let requested=false;
+        music.volume=.45;
+        function syncMusic(){
+            if(!requested||filmOpen||document.hidden){music.pause();return}
+            music.play().catch(e=>{if(e.name!=='AbortError'){requested=false;musicBtn.title='Retry soundtrack';}});
+        }
+        musicBtn.onclick=()=>{requested=!requested;syncMusic()};
+        for(const evt of ['play','pause'])music.addEventListener(evt,()=>{
+            const on=!music.paused;
+            musicBtn.setAttribute('aria-pressed',String(on));
+            musicBtn.title=on?'Pause soundtrack':'Play soundtrack';
+            musicBtn.setAttribute('aria-label',musicBtn.title);
+            document.getElementById('waves').setAttribute('d',on?'M15 8q4 4 0 8M18 5q7 7 0 14':'m16 9 6 6m0-6-6 6');
+        });
+        document.addEventListener('visibilitychange',syncMusic);
+        window.addEventListener('pagehide',()=>music.pause());
+        window.addEventListener('pageshow',syncMusic);
+        let crestReady;
+
+
+        // ============================================================
+        // 2. PARTICLE INTRO / LOADING HERO (nimbus_particle_intro_outro)
+        //    Freezes cleanly on the NIMBUS crest after textures load.
+        // ============================================================
+        const DEFAULT_LOGO_URL = 'crest.png';
+
+        function buildGridParticles() {
+            const cols = 64, rows = 28, particles = [];
+            const spanX = 72, spanY = 32;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const u = c / (cols - 1), v = r / (rows - 1);
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 42 + Math.random() * 88;
+                    particles.push({
+                        baseX: (u - 0.5) * spanX,
+                        baseY: (v - 0.5) * spanY,
+                        baseZ: Math.sin(u * Math.PI * 2) * Math.cos(v * Math.PI * 2) * 3.5,
+                        scatterX: Math.cos(angle) * radius,
+                        scatterY: (Math.random() - 0.5) * 90,
+                        scatterZ: (Math.random() - 0.5) * 140,
+                        size: 1.3 + Math.random() * 1.4,
+                        color: `hsla(${(40 + u * 20).toFixed(1)}, 82%, 68%,`,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+            return particles;
+        }
+
+        function sampleImageToParticles(img, maxCount = 9500) {
+            const off = document.createElement('canvas');
+            const maxDim = 220;
+            const aspect = img.width / Math.max(img.height, 1);
+            const w = aspect >= 1 ? maxDim : Math.max(20, Math.round(maxDim * aspect));
+            const h = aspect >= 1 ? Math.max(20, Math.round(maxDim / aspect)) : maxDim;
+            off.width = w; off.height = h;
+            const octx = off.getContext('2d');
+            if (!octx) return buildGridParticles();
+            octx.drawImage(img, 0, 0, w, h);
+            const data = octx.getImageData(0, 0, w, h).data;
+            const candidates = [];
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = (y * w + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+                    const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+                    if (a > 40 && lum > 0.06) candidates.push({ x, y, r, g, b });
+                }
+            }
+            if (!candidates.length) return buildGridParticles();
+
+            const xs = candidates.map((c) => c.x);
+            const ys = candidates.map((c) => c.y);
+            const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+            const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+
+            const step = Math.max(1, Math.ceil(candidates.length / maxCount));
+            const scale = 68 / Math.max(w, h);
+            const particles = [];
+            for (let i = 0; i < candidates.length; i += step) {
+                const pt = candidates[i];
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 42 + Math.random() * 88;
+                particles.push({
+                    baseX: (pt.x - midX) * scale,
+                    baseY: (pt.y - midY) * scale,
+                    baseZ: (Math.random() - 0.5) * 0.8,
+                    scatterX: Math.cos(angle) * radius,
+                    scatterY: (Math.random() - 0.5) * 90,
+                    scatterZ: (Math.random() - 0.5) * 140,
+                    size: 1.05 + Math.random() * 0.55,
+                    color: `rgba(${pt.r}, ${pt.g}, ${pt.b},`,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+            return particles;
+        }
+
+        function buildEmbers(count = 130) {
+            const embers = [];
+            for (let i = 0; i < count; i++) {
+                embers.push({
+                    x: (Math.random() - 0.5) * 140,
+                    y: (Math.random() - 0.5) * 90,
+                    z: (Math.random() - 0.5) * 100,
+                    speedY: 0.04 + Math.random() * 0.11,
+                    drift: Math.random() * Math.PI * 2,
+                    size: 0.6 + Math.random() * 1.4,
+                    alpha: 0.16 + Math.random() * 0.45
+                });
+            }
+            return embers;
+        }
+
+        function startHeroParticleIntro() {
+            const canvas = document.getElementById('hero-particle-canvas');
+            const readout = document.getElementById('loader-readout');
+            const pctEl = document.getElementById('loader-pct');
+            const barEl = document.getElementById('loader-bar');
+            const statusEl = document.getElementById('loader-status');
+            const actionsEl = document.getElementById('hero-actions');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let particles = buildGridParticles();
+            const embers = buildEmbers(130);
+            let introStart = null;
+            const INTRO_DUR = 2.2;
+            const MIN_LOAD_DUR = 2.4;
+            let uniformPct = 0;
+            const motion = { rotX: 0, rotY: 0, parallaxX: 0, parallaxY: 0 };
+
+            const logoImg=new Image();
+            logoImg.crossOrigin='anonymous';
+            crestReady=new Promise((resolve,reject)=>{
+                logoImg.onload=()=>{try{
+                    particles=sampleImageToParticles(logoImg,9500);
+                    introStart=null;resolve();
+                }catch(error){reject(error)}};
+                logoImg.onerror=()=>reject(Error('Crest unavailable'));
+                logoImg.src=window.localTextures?.crest || DEFAULT_LOGO_URL;
+            });
+
+            let width = 0, height = 0;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const resize = () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            };
+            resize();
+            window.addEventListener('resize', resize);
+
+            window.addEventListener('mousemove', (e) => {
+                motion.parallaxX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 0.24;
+                motion.parallaxY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 0.1;
+            }, { passive: true });
+
+            const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+            const startTime = performance.now();
+
+            const revealHeroControls = () => {
+                if (loaderState.frozen) return;
+                loaderState.frozen=true;
+                root.style.overflow='';
+                document.getElementById('scroll-content').inert=false;
+                pctEl.textContent = '100%';
+                barEl.style.width = '100%';
+                readout.style.opacity = '0';
+                setTimeout(() => { readout.style.display = 'none'; }, 550);
+                actionsEl.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                actionsEl.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            };
+
+            const renderFrame = (now) => {
+                if(loaderState.failed)return;
+                if(filmOpen||document.hidden||isFreeExplore||(loaderState.frozen && window.scrollY>=innerHeight)){
+                    requestAnimationFrame(renderFrame);return;
+                }
+                const elapsed = (now - startTime) / 1000;
+                if (introStart === null) introStart = elapsed;
+
+                // Update loading progress until 4 tower textures + assets are ready
+                if (!loaderState.frozen) {
+                    const timeProgress = Math.min(1, elapsed / MIN_LOAD_DUR) * 100;
+                    const realProgress = loaderState.assetsReady
+                        ? 100
+                        : Math.min(92, (loaderState.itemsLoaded / loaderState.itemsTotal) * 92);
+
+                    const targetPct = loaderState.assetsReady
+                        ? Math.min(100, timeProgress)
+                        : Math.min(timeProgress, realProgress);
+
+                    uniformPct += (targetPct - uniformPct) * 0.09;
+                    const displayPct = Math.min(100, Math.round(uniformPct));
+
+                    pctEl.textContent = `${displayPct}%`;
+                    barEl.style.width = `${displayPct}%`;
+
+                    if (displayPct < 35) statusEl.textContent = 'Preparing Arena';
+                    else if (displayPct < 75) statusEl.textContent = 'Loading House Towers';
+                    else statusEl.textContent = 'Polishing Stadium Lights';
+
+                    if (loaderState.assetsReady && elapsed - introStart >= INTRO_DUR && displayPct >= 99) {
+                        revealHeroControls();
+                    }
+                }
+
+                const introTime = Math.max(0, elapsed - introStart);
+                const t = Math.min(introTime / INTRO_DUR, 1);
+                const blend = easeOutExpo(t);
+                const alphaMult = Math.min(t * 1.6, 1);
+                const spinY = (1 - blend) * -0.52;
+                const spinX = (1 - blend) * 0.14;
+                const swirl = (1 - blend) * 0.36;
+
+                motion.rotX += (motion.parallaxY - motion.rotX) * 0.05;
+                motion.rotY += (motion.parallaxX - motion.rotY) * 0.05;
+                const rotY = spinY + motion.rotY;
+                const rotX = spinX + motion.rotX;
+                const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+                const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+                // Deep warm-obsidian background (freezes on NIMBUS crest)
+                ctx.fillStyle = 'rgba(5, 4, 7, 0.38)';
+                ctx.fillRect(0, 0, width, height);
+
+                const grad = ctx.createRadialGradient(
+                    width * 0.5,
+                    height * 0.43,
+                    width * 0.02,
+                    width * 0.5,
+                    height * 0.43,
+                    Math.max(width, height) * 0.62
+                );
+                grad.addColorStop(0, 'rgba(212, 160, 78, 0.14)');
+                grad.addColorStop(0.38, 'rgba(84, 54, 24, 0.07)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, width, height);
+
+                const fov = Math.min(width, height) * 0.82;
+                const cameraZ = 74, cx = width * 0.5, cy = height * 0.42;
+
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < embers.length; i++) {
+                    const em = embers[i];
+                    em.y -= em.speedY;
+                    if (em.y < -52) em.y = 52;
+                    const ex = em.x + Math.sin(elapsed * 0.7 + em.drift) * 3.5;
+                    const rx = ex * cosY - em.z * sinY;
+                    const rz = ex * sinY + em.z * cosY;
+                    const ry = em.y * cosX - rz * sinX;
+                    const rz2 = em.y * sinX + rz * cosX;
+                    const depth = cameraZ + rz2;
+                    if (depth <= 4) continue;
+                    const scale = fov / depth;
+                    const sx = cx + rx * scale, sy = cy + ry * scale;
+                    const flicker = 0.6 + 0.4 * Math.sin(elapsed * 2.5 + em.drift);
+                    ctx.fillStyle = `rgba(226, 188, 118, ${(em.alpha * flicker).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, Math.max(0.5, em.size * scale * 0.055), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const projected = [];
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    const wave = Math.sin(elapsed * 1.4 + p.baseX * 0.09 + p.phase) * 0.7 * blend;
+                    let px = p.scatterX + (p.baseX - p.scatterX) * blend;
+                    let py = p.scatterY + (p.baseY - p.scatterY) * blend;
+                    const pz = p.scatterZ + (p.baseZ + wave - p.scatterZ) * blend;
+                    if (swirl > 0.01) {
+                        const ang = swirl * Math.hypot(px, py) * 0.03;
+                        const ca = Math.cos(ang), sa = Math.sin(ang);
+                        const sxp = px * ca - py * sa;
+                        py = px * sa + py * ca;
+                        px = sxp;
+                    }
+                    const x1 = px * cosY - pz * sinY;
+                    const z1 = px * sinY + pz * cosY;
+                    const y2 = py * cosX - z1 * sinX;
+                    const z2 = py * sinX + z1 * cosX;
+                    const depth = cameraZ + z2;
+                    if (depth <= 2) continue;
+                    const scale = fov / depth;
+                    const sx = cx + x1 * scale, sy = cy + y2 * scale;
+                    if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
+                    projected.push({ sx, sy, scale, z: z2, color: p.color, size: p.size });
+                }
+                projected.sort((a, b) => b.z - a.z);
+                for (let i = 0; i < projected.length; i++) {
+                    const pt = projected[i];
+                    const radius = Math.max(0.55, pt.size * pt.scale * 0.065);
+                    const da = Math.max(0.2, Math.min(1, 1 - (pt.z + 30) / 110)) * alphaMult;
+                    ctx.fillStyle = `${pt.color} ${da.toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.sx, pt.sy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(renderFrame);
+            };
+            requestAnimationFrame(renderFrame);
+        }
+
+        // ============================================================
+        // 3. THREE.JS QUIDDITCH STADIUM
+        // ============================================================
+        const TEX_BASE='Textures/';
+        const texLoader=new THREE.TextureLoader(loadingManager);
+
+        function loadRepoTexture(filename, rx = 1, ry = 1, clamp = false) {
+            const tex=new THREE.Texture();
+            pendingTextures.push(new Promise((resolve,reject)=>{
+                texLoader.load(window.localTextures?.[filename] || TEX_BASE+filename,async loaded=>{
+                    try{
+                        await loaded.image.decode();
+                        tex.image=loaded.image;
+                        tex.needsUpdate=true;
+                        loaderState.itemsLoaded++;
+                        resolve(tex);
+                    }catch(error){reject(error)}
+                },undefined,()=>reject(Error('Could not load '+filename)));
+            }));
+            tex.wrapS = tex.wrapT = clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+            if (!clamp) tex.repeat.set(rx, ry);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createHouseTowerFallback(primary, accent) {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = primary; ctx.fillRect(0, 0, 256, 512);
+            for (let y = 0; y < 512; y += 64) {
+                ctx.fillStyle = (y / 64) % 2 === 0 ? accent : 'rgba(0,0,0,0.2)';
+                ctx.fillRect(0, y, 256, 22);
+                ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                ctx.fillRect(0, y + 60, 256, 4);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function createProceduralSkyTexture(topHex, midHex, bottomHex) {
+            const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 256);
+            g.addColorStop(0, topHex); g.addColorStop(0.55, midHex); g.addColorStop(1, bottomHex);
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 256);
+            return new THREE.CanvasTexture(c);
+        }
+
+        function createProceduralGrassTexture() {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            const h = c.height / 16;
+            for (let i = 0; i < 16; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#071f0e' : '#0b2a14';
+                ctx.fillRect(0, i * h, c.width, h);
+                ctx.fillStyle = 'rgba(0,0,0,0.12)';
+                ctx.fillRect(0, i * h, c.width, 2);
+            }
+            for (let i = 0; i < 12000; i++) {
+                ctx.fillStyle = Math.random() > 0.7 ? 'rgba(52,110,62,0.08)' : 'rgba(0,0,0,0.18)';
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.2, 3.5);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createNoiseTex(a, b, rx, ry) {
+            const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d'); ctx.fillStyle = a; ctx.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 1000; i++) {
+                ctx.fillStyle = i % 2 === 0 ? b : 'rgba(255,255,255,0.06)';
+                ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+            }
+            const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, ry);
+            return tex;
+        }
+
+        function createWoodTex() {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d'); ctx.fillStyle = '#5c3a1e'; ctx.fillRect(0, 0, 256, 256);
+            for (let y = 0; y < 256; y += 32) {
+                ctx.fillStyle = '#402612'; ctx.fillRect(0, y, 256, 2);
+            }
+            const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 2);
+            return tex;
+        }
+
+        function createBannerTex() {
+            const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+            const ctx = c.getContext('2d');
+            ['#740001', '#1a472a', '#0e1a40', '#d3a625'].forEach((col, i) => {
+                ctx.fillStyle = col; ctx.fillRect(i * 64, 0, 64, 64);
+                ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(i * 64, 52, 64, 4);
+            });
+            const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping; tex.repeat.set(20, 1);
+            return tex;
+        }
+
+        let scene, camera, renderer, textures = {};
+        let hemiLight, dirLight, skyDome, starsMesh, castleMesh, floatingParticles;
+        let pathLampBulbs = [], towerLightObjects = [], towerFlags = [], floatingLanterns = [];
+        let carGroup, carHeadlightBeams = [], snitchGroup, snitchWings = [], harryGroup, harryCapeMesh;
+        let clock = new THREE.Clock(), elapsedTime = 0;
+
+        // Smooth Day / Night transition state
+        let isNightMode = true;
+        let hasAutoLightFlow = false;
+        let dayNightBlend = 1.0; // 1 = night, 0 = day
+        const nightBg = new THREE.Color(0x090f1d), dayBg = new THREE.Color(0x74aee4);
+        const nightFog = new THREE.Color(0x090f1d), dayFog = new THREE.Color(0x9bc7ed);
+        const nightHemi = new THREE.Color(0x6b8cff), dayHemi = new THREE.Color(0xe0f2fe);
+        const nightDir = new THREE.Color(0xc7d7ff), dayDir = new THREE.Color(0xfff6e0);
+
+        // Scroll damping & parallax
+        let targetScroll = 0, currentScroll = 0;
+        let mouseParallax = { x: 0, y: 0, tx: 0, ty: 0 };
+        let isFreeExplore = false;
+        let freeSpherical = { radius: 210, theta: 0.45, phi: 1.05 };
+        let isDragging = false, prevPtr = { x: 0, y: 0 };
+
+        const towerCamPos = new THREE.Vector3(106, 56, 98);
+        const towerCamLook = new THREE.Vector3(41, 40, 46);
+        const hoopCamPos = new THREE.Vector3(32, 22, -82);
+        const hoopCamLook = new THREE.Vector3(0, 11, -50);
+
+        function initStadium() {
+            textures = {
+                grass: createProceduralGrassTexture(),
+                sand: createNoiseTex('#c2a26b', '#a8874f', 4, 4),
+                metal: createNoiseTex('#94a3b8', '#cbd5e1', 2, 2),
+                wood: createWoodTex(),
+                seats: createNoiseTex('#4a2f18', '#33200f', 12, 2),
+                banner: createBannerTex(),
+                castle: loadRepoTexture('castle.png', 1, 1, true),
+                daySky: createProceduralSkyTexture('#1e3a8a', '#60a5fa', '#e0f2fe'),
+                nightSky: createProceduralSkyTexture('#020617', '#0f172a', '#1e1b4b'),
+                gryffindor: {
+                    tower: loadRepoTexture('gryffindorTower.png', 1, 1, true),
+                    roof: loadRepoTexture('gryffindorRoof.png', 1, 1, true),
+                    flag: loadRepoTexture('gryffindorFlag.png', 1, 1, true),
+                    deck: loadRepoTexture('gryffindorDeck.png', 1, 1, true),
+                    fallback: createHouseTowerFallback('#740001', '#d3a625')
+                },
+                slytherin: {
+                    tower: loadRepoTexture('slytherinTower.png', 1, 1, true),
+                    roof: loadRepoTexture('slytherinRoof.png', 1, 1, true),
+                    flag: loadRepoTexture('slytherinFlag.png', 1, 1, true),
+                    deck: loadRepoTexture('slytherinDeck.png', 1, 1, true),
+                    fallback: createHouseTowerFallback('#1a472a', '#94a3b8')
+                },
+                ravenclaw: {
+                    tower: loadRepoTexture('ravenclawTower.png', 1, 1, true),
+                    roof: loadRepoTexture('ravenclawRoof.png', 1, 1, true),
+                    flag: loadRepoTexture('ravenclawFlag.png', 1, 1, true),
+                    deck: loadRepoTexture('ravenclawDeck.png', 1, 1, true),
+                    fallback: createHouseTowerFallback('#0e1a40', '#946b2d')
+                },
+                hufflepuff: {
+                    tower: loadRepoTexture('hufflepuffTower.png', 1, 1, true),
+                    roof: loadRepoTexture('hufflepuffRoof.png', 1, 1, true),
+                    flag: loadRepoTexture('hufflepuffFlag.png', 1, 1, true),
+                    deck: loadRepoTexture('hufflepuffDeck.png', 1, 1, true),
+                    fallback: createHouseTowerFallback('#ecb939', '#2b251c')
+                }
+            };
+
+            const container = document.getElementById('stadium-canvas');
+            scene = new THREE.Scene();
+            scene.background = nightBg.clone();
+            scene.fog = new THREE.FogExp2(0x090f1d, 0.0009);
+
+            camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 3500);
+            camera.position.set(175, 112, 195);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            hemiLight = new THREE.HemisphereLight(0x6b8cff, 0x1e293b, 0.55);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(0xc7d7ff, 0.88);
+            dirLight.position.set(120, 180, 100);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.set(1024, 1024);
+            dirLight.shadow.camera.near = 20; dirLight.shadow.camera.far = 650;
+            const d = 140;
+            dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            skyDome = new THREE.Mesh(
+                new THREE.SphereGeometry(1800, 32, 20),
+                new THREE.MeshBasicMaterial({ map: textures.nightSky, side: THREE.BackSide, fog: false })
+            );
+            scene.add(skyDome);
+
+            buildStars();
+            buildWorldGround();
+            buildMountains();
+            buildCastle();
+            buildPitch();
+            buildGoals();
+            buildStand();
+            buildEmbankment();
+            buildTrees();
+            buildPathLights();
+            buildTowers();
+            buildFlyingCar();
+            buildSnitchAndHarry();
+            buildParticles();
+            buildLanterns();
+
+            bindUIEvents();
+            // The first render waits for every material.
+        }
+
+        function ellipseRing(ix, iz, ox, oz, y, segs = 72) {
+            const pos = [], idx = [];
+            for (let i = 0; i <= segs; i++) {
+                const t = (i / segs) * Math.PI * 2;
+                pos.push(ix * Math.cos(t), y, iz * Math.sin(t), ox * Math.cos(t), y, oz * Math.sin(t));
+            }
+            for (let i = 0; i < segs; i++) {
+                const a = i * 2;
+                idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+            }
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            g.setIndex(idx); g.computeVertexNormals();
+            return g;
+        }
+
+        function ellipseWall(rx, rz, h, segs = 72, y0 = 0) {
+            const pos = [], uv = [], idx = [];
+            for (let i = 0; i <= segs; i++) {
+                const u = i / segs, t = u * Math.PI * 2;
+                pos.push(rx * Math.cos(t), y0, rz * Math.sin(t), rx * Math.cos(t), y0 + h, rz * Math.sin(t));
+                uv.push(u * 8, 0, u * 8, 1);
+            }
+            for (let i = 0; i < segs; i++) {
+                const a = i * 2;
+                idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+            }
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            g.setIndex(idx); g.computeVertexNormals();
+            return g;
+        }
+
+        function buildWorldGround() {
+            const g = new THREE.PlaneGeometry(3600, 3600); g.rotateX(-Math.PI / 2);
+            const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1b271d, roughness: 1 }));
+            m.position.y = -0.5; m.receiveShadow = true; scene.add(m);
+        }
+
+        function buildPitch() {
+            const shape = new THREE.Shape(); shape.absellipse(0, 0, 30, 60, 0, Math.PI * 2, false, 0);
+            const g = new THREE.ShapeGeometry(shape, 72); g.rotateX(-Math.PI / 2);
+            const grass = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: textures.grass, roughness: 0.92 }));
+            grass.receiveShadow = true; scene.add(grass);
+
+            const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+            const bPts = [];
+            for (let i = 0; i <= 72; i++) {
+                const t = (i / 72) * Math.PI * 2;
+                bPts.push(new THREE.Vector3(30 * Math.cos(t), 0.06, 60 * Math.sin(t)));
+            }
+            scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(bPts), lineMat));
+            scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-30, 0.06, 0), new THREE.Vector3(30, 0.06, 0)]), lineMat));
+            const cPts = [];
+            for (let i = 0; i <= 64; i++) {
+                const t = (i / 64) * Math.PI * 2;
+                cPts.push(new THREE.Vector3(8 * Math.cos(t), 0.06, 8 * Math.sin(t)));
+            }
+            scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cPts), lineMat));
+
+            const sandMat = new THREE.MeshStandardMaterial({ map: textures.sand, roughness: 0.95 });
+            [-48, 48].forEach(z => {
+                const sg = new THREE.CircleGeometry(15, 32); sg.rotateX(-Math.PI / 2);
+                const s = new THREE.Mesh(sg, sandMat); s.scale.set(1.2, 1, 0.65); s.position.set(0, 0.03, z); s.receiveShadow = true; scene.add(s);
+            });
+        }
+
+        function buildGoals() {
+            const poleMat = new THREE.MeshStandardMaterial({ map: textures.metal, metalness: 0.75, roughness: 0.25 });
+            const hoopMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f, emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.2 });
+            [[-10, -50, 12, 1.4], [0, -50, 16, 1.8], [10, -50, 8, 1.0], [-10, 50, 8, 1.0], [0, 50, 16, 1.8], [10, 50, 12, 1.4]].forEach(([x, z, h, r]) => {
+                const grp = new THREE.Group(); grp.position.set(x, 0, z);
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, h, 14), poleMat);
+                pole.position.y = h / 2; pole.castShadow = true; grp.add(pole);
+                const hoop = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 14, 36), hoopMat);
+                hoop.position.y = h + r; hoop.castShadow = true; grp.add(hoop);
+                scene.add(grp);
+            });
+        }
+
+        function buildStand() {
+            const woodMat = new THREE.MeshStandardMaterial({ map: textures.wood, roughness: 0.9, side: THREE.DoubleSide });
+            const bannerMat = new THREE.MeshStandardMaterial({ map: textures.banner, roughness: 0.85, side: THREE.DoubleSide });
+            const seatMat = new THREE.MeshStandardMaterial({ map: textures.seats, roughness: 0.85, side: THREE.DoubleSide });
+            scene.add(new THREE.Mesh(ellipseWall(36, 66, 3, 96, 0), bannerMat));
+            scene.add(new THREE.Mesh(ellipseWall(42, 72, 10, 96, 0), woodMat));
+            for (let t = 0; t < 8; t++) {
+                const dx = 6 / 8, dz = 6 / 8;
+                scene.add(new THREE.Mesh(ellipseRing(36 + t * dx, 66 + t * dz, 36 + (t + 1) * dx, 66 + (t + 1) * dz, 3 + t * 0.5, 72), seatMat));
+            }
+        }
+
+        function buildEmbankment() {
+            const mat = new THREE.MeshStandardMaterial({ color: 0x3b3126, roughness: 0.98, side: THREE.DoubleSide });
+            const top = new THREE.Mesh(ellipseRing(55, 95, 80, 120, 1.5, 72), mat); top.receiveShadow = true; scene.add(top);
+            scene.add(new THREE.Mesh(ellipseWall(80, 120, 1.7, 72, -0.2), mat));
+        }
+
+        function buildTrees() {
+            const treeCount = 240;
+            const trunkGeo = new THREE.CylinderGeometry(0.9, 1.35, 8, 6);
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2616, roughness: 0.95 });
+            const foliageLowGeo = new THREE.ConeGeometry(6.8, 16, 7);
+            const foliageTopGeo = new THREE.ConeGeometry(5.0, 13, 7);
+            const foliageMat = new THREE.MeshStandardMaterial({ color: 0x163822, roughness: 0.9, flatShading: true });
+
+            const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
+            const foliageLow = new THREE.InstancedMesh(foliageLowGeo, foliageMat, treeCount);
+            const foliageTop = new THREE.InstancedMesh(foliageTopGeo, foliageMat, treeCount);
+
+            const dummy = new THREE.Object3D();
+            for (let i = 0; i < treeCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distMult = 1.0 + Math.random() * 2.1;
+                const rx = 148 * distMult + Math.random() * 35;
+                const rz = 188 * distMult + Math.random() * 35;
+                const x = rx * Math.cos(angle);
+                const z = rz * Math.sin(angle);
+                const scale = 0.85 + Math.random() * 1.15;
+                const rotY = Math.random() * Math.PI * 2;
+
+                dummy.position.set(x, 3.5 * scale, z);
+                dummy.rotation.set(0, rotY, 0);
+                dummy.scale.setScalar(scale);
+                dummy.updateMatrix();
+                trunks.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(x, 12.5 * scale, z);
+                dummy.updateMatrix();
+                foliageLow.setMatrixAt(i, dummy.matrix);
+
+                dummy.position.set(x, 20.5 * scale, z);
+                dummy.updateMatrix();
+                foliageTop.setMatrixAt(i, dummy.matrix);
+            }
+
+            scene.add(trunks);
+            scene.add(foliageLow);
+            scene.add(foliageTop);
+        }
+
+        function buildMountains() {
+            const slices = 84, rings = 5, pos = [], idx = [];
+            for (let i = 0; i < rings; i++) {
+                const t = i / (rings - 1), r = 780 + 870 * t, blend = Math.sin(t * Math.PI);
+                for (let j = 0; j <= slices; j++) {
+                    const th = (j / slices) * Math.PI * 2;
+                    const y = -5 + (170 + Math.sin(th * 5) * 85 + Math.cos(th * 11) * 55 + Math.sin(th * 3) * 130) * blend;
+                    pos.push(r * Math.cos(th), y, r * Math.sin(th));
+                }
+            }
+            for (let i = 0; i < rings - 1; i++) {
+                for (let j = 0; j < slices; j++) {
+                    const a = i * (slices + 1) + j;
+                    idx.push(a, a + slices + 1, a + 1, a + 1, a + slices + 1, a + slices + 2);
+                }
+            }
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+            scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x262f3b, roughness: 1, flatShading: true })));
+        }
+
+        function buildCastle() {
+            castleMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(420, 260),
+                new THREE.MeshBasicMaterial({ map: textures.castle, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide, fog: true })
+            );
+            castleMesh.position.set(0, 118, -720);
+            scene.add(castleMesh);
+        }
+
+        function buildPathLights() {
+            const postMat = new THREE.MeshStandardMaterial({ color: 0x332418, roughness: 0.9 });
+            const postGeo = new THREE.CylinderGeometry(0.8, 1.0, 12, 8);
+            const bulbGeo = new THREE.SphereGeometry(1.7, 10, 10);
+            for (let i = 0; i < 16; i++) {
+                const th = (i / 16) * Math.PI * 2;
+                const grp = new THREE.Group(); grp.position.set(110 * Math.cos(th), 0, 150 * Math.sin(th));
+                const post = new THREE.Mesh(postGeo, postMat); post.position.y = 6; grp.add(post);
+                const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xffb300, emissiveIntensity: 1.5, roughness: 0.2 });
+                const bulb = new THREE.Mesh(bulbGeo, bulbMat); bulb.position.y = 13; grp.add(bulb);
+                pathLampBulbs.push(bulbMat);
+                scene.add(grp);
+            }
+        }
+
+        function buildTowers() {
+            [
+                [35, textures.gryffindor, '#740001'],
+                [145, textures.slytherin, '#1a472a'],
+                [215, textures.ravenclaw, '#0e1a40'],
+                [325, textures.hufflepuff, '#ecb939']
+            ].forEach(([deg, tex, col]) => {
+                const grp = new THREE.Group();
+                const th = deg * Math.PI / 180;
+                grp.position.set(50 * Math.cos(th), 0, 80 * Math.sin(th));
+                grp.lookAt(0, 0, 0);
+
+                const base = new THREE.Mesh(
+                    new THREE.BoxGeometry(12, 8, 12),
+                    new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 })
+                );
+                base.position.y = 4;
+                grp.add(base);
+
+                // Textured tower shaft (with fallback until real texture loads)
+                const shaftMat = new THREE.MeshStandardMaterial({
+                    map: tex.tower || tex.fallback,
+                    roughness: 0.82
+                });
+                const shaft = new THREE.Mesh(new THREE.BoxGeometry(8, 32, 8), shaftMat);
+                shaft.position.y = 24;
+                shaft.castShadow = true;
+                grp.add(shaft);
+
+                const deckMat = new THREE.MeshStandardMaterial({ map: tex.deck, color: col, roughness: 0.82 });
+                const ld = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.4, 6, 4), deckMat);
+                ld.rotation.y = Math.PI / 4; ld.position.y = 43; grp.add(ld);
+                const ud = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 3.2, 8, 4), deckMat);
+                ud.rotation.y = Math.PI / 4; ud.position.y = 50; grp.add(ud);
+
+                const panel = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 8.5), new THREE.MeshBasicMaterial({ color: 0xffe49c }));
+                panel.position.set(0, 48, 3.85); grp.add(panel);
+                const pl = new THREE.PointLight(0xffb732, 1.8, 110, 1.5); pl.position.set(0, 48, 8); grp.add(pl);
+                towerLightObjects.push({ panel, light: pl });
+
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(7.6, 14, 4), new THREE.MeshStandardMaterial({ map: tex.roof, color: col, roughness: 0.78 }));
+                roof.rotation.y = Math.PI / 4; roof.position.y = 61; grp.add(roof);
+
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 7, 8), new THREE.MeshStandardMaterial({ map: textures.metal }));
+                pole.position.y = 71; grp.add(pole);
+
+                const fg = new THREE.PlaneGeometry(6, 3, 14, 3); fg.translate(3, 0, 0);
+                const flag = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex.flag, color: col, side: THREE.DoubleSide }));
+                flag.position.set(0, 72.5, 0); grp.add(flag);
+                towerFlags.push({ mesh: flag, offset: Math.random() * Math.PI * 2 });
+
+                scene.add(grp);
+            });
+        }
+
+        function buildFlyingCar() {
+            carGroup = new THREE.Group();
+            carGroup.add(new THREE.Mesh(new THREE.BoxGeometry(4, 1.5, 9), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.65, roughness: 0.3 })));
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, 4.5), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.2 })); cabin.position.set(0, 1.45, -0.5); carGroup.add(cabin);
+            const hlMat = new THREE.MeshBasicMaterial({ color: 0xffffd6 });
+            const beamMat = new THREE.MeshBasicMaterial({ color: 0xffffaa, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide });
+            [-1.2, 1.2].forEach(x => {
+                const hl = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), hlMat); hl.position.set(x, 0, 4.55); carGroup.add(hl);
+                const beam = new THREE.Mesh(new THREE.ConeGeometry(3.8, 19, 12, 1, true), beamMat); beam.rotation.x = -Math.PI / 2; beam.position.set(x, 0, 14); carGroup.add(beam);
+                carHeadlightBeams.push(beam);
+            });
+            carGroup.scale.setScalar(2.3);
+            scene.add(carGroup);
+        }
+
+        function buildSnitchAndHarry() {
+            snitchGroup = new THREE.Group();
+            snitchGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 14), new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xd97706, emissiveIntensity: 0.75, metalness: 0.95, roughness: 0.15 })));
+            const wg = new THREE.PlaneGeometry(2.2, 0.55); wg.translate(1.1, 0, 0);
+            const wm = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.35, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+            const lw = new THREE.Mesh(wg, wm); lw.position.set(0.35, 0.1, 0); snitchGroup.add(lw);
+            const rw = new THREE.Mesh(wg, wm); rw.scale.x = -1; rw.position.set(-0.35, 0.1, 0); snitchGroup.add(rw);
+            snitchWings = [lw, rw];
+            snitchGroup.add(new THREE.PointLight(0xffd700, 1.2, 24));
+            scene.add(snitchGroup);
+
+            harryGroup = new THREE.Group();
+            const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 7.2, 8), new THREE.MeshStandardMaterial({ color: 0x451a03 })); handle.rotation.x = Math.PI / 2; handle.position.set(0, -0.25, -0.4); harryGroup.add(handle);
+            const robe = new THREE.MeshStandardMaterial({ color: 0x740001 });
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.75), robe); torso.rotation.x = Math.PI / 3.2; torso.position.set(0, 0.55, 0.1); harryGroup.add(torso);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf1c27d })); head.position.set(0, 1.35, 1.05); harryGroup.add(head);
+            const cg = new THREE.PlaneGeometry(1.5, 3.2, 5, 8); cg.rotateX(Math.PI / 2); cg.translate(0, 0, -1.6);
+            harryCapeMesh = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0x740001, side: THREE.DoubleSide })); harryCapeMesh.position.set(0, 1.05, 0.3); harryGroup.add(harryCapeMesh);
+            harryGroup.scale.setScalar(1.15);
+            scene.add(harryGroup);
+        }
+
+        function getSnitchPos(t, out) {
+            return out.set(22 * Math.sin(t * 0.85) + 5 * Math.cos(t * 2.1), 7.5 + 0.35 * Math.sin(t * 2.0), 44 * Math.cos(t * 0.6) + 4 * Math.sin(t * 1.7));
+        }
+
+        function buildStars() {
+            const count = 1100, pos = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+                const r = 950 + Math.random() * 650, th = Math.random() * Math.PI * 2, phi = Math.random() * Math.PI * 0.48;
+                pos[i * 3] = r * Math.sin(phi) * Math.cos(th); pos[i * 3 + 1] = r * Math.cos(phi) + 40; pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(th);
+            }
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            starsMesh = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 2.8, transparent: true, opacity: 0.88, fog: false }));
+            scene.add(starsMesh);
+        }
+
+        function buildParticles() {
+            const count = 220, pos = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+                const th = Math.random() * Math.PI * 2, r = 20 + Math.random() * 210;
+                pos[i * 3] = r * Math.cos(th); pos[i * 3 + 1] = 4 + Math.random() * 98; pos[i * 3 + 2] = r * Math.sin(th);
+            }
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            floatingParticles = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfde68a, size: 1.4, transparent: true, opacity: 0.65 }));
+            scene.add(floatingParticles);
+        }
+
+        function buildLanterns() {
+            const geo = new THREE.SphereGeometry(1.1, 8, 8);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xffc857 });
+            for (let i = 0; i < 24; i++) {
+                const th = (i / 24) * Math.PI * 2, r = 85 + Math.random() * 85, y = 26 + Math.random() * 58;
+                const m = new THREE.Mesh(geo, mat); m.position.set(r * Math.cos(th), y, r * Math.sin(th));
+                scene.add(m);
+                floatingLanterns.push({ mesh: m, baseY: y, speed: 0.8 + Math.random() * 0.8, offset: Math.random() * Math.PI * 2 });
+            }
+        }
+
+        // ============================================================
+        // 4. UI & SCROLL EVENTS
+        // ============================================================
+        function setNightMode(night) {
+            isNightMode = night;
+            document.body.classList.toggle('day-mode', !isNightMode);
+            document.getElementById('icon-moon').classList.toggle('hidden', !isNightMode);
+            document.getElementById('icon-sun').classList.toggle('hidden', isNightMode);
+            skyDome.material.map = isNightMode ? textures.nightSky : textures.daySky;
+            skyDome.material.needsUpdate = true;
+        }
+
+        function toggleDayNight() {
+            setNightMode(!isNightMode);
+        }
+
+        function setFreeExplore(active) {
+            isFreeExplore = active;
+            document.getElementById('scroll-content').inert=active;
+            document.getElementById('scroll-content').classList.toggle('ui-hidden', active);
+            document.getElementById('stadium-canvas').classList.toggle('free-mode', active);
+            document.getElementById('exit-free-btn').classList.toggle('hidden', !active);
+            document.body.style.overflow = active ? 'hidden' : '';
+        }
+
+        function bindUIEvents() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            window.addEventListener('scroll', () => {
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                targetScroll = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+            }, { passive: true });
+
+            window.addEventListener('mousemove', (e) => {
+                mouseParallax.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseParallax.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+            }, { passive: true });
+
+            document.getElementById('hud-daynight').addEventListener('click', toggleDayNight);
+            document.getElementById('explore-freely-btn').addEventListener('click', () => setFreeExplore(true));
+            document.getElementById('exit-free-btn').addEventListener('click', () => setFreeExplore(false));
+
+            // Hero Trailer Modal
+            const trailerModal = document.getElementById('trailer-modal');
+            const film=document.getElementById('film');
+            const openTrailer=()=>{
+                filmOpen=true;syncMusic();
+                document.getElementById('scroll-content').inert=true;document.getElementById('mini-hud').inert=true;
+                trailerModal.classList.remove('hidden');trailerModal.classList.add('flex');
+                root.style.overflow='hidden';
+                film.muted=false;
+                film.play().catch(()=>film.focus());
+                document.getElementById('close-trailer-btn').focus();
+            };
+            const closeTrailer=()=>{
+                if(!filmOpen)return;
+                film.pause();filmOpen=false;document.getElementById('scroll-content').inert=false;document.getElementById('mini-hud').inert=false;root.style.overflow='';
+                trailerModal.classList.add('hidden');trailerModal.classList.remove('flex');
+                document.getElementById('open-trailer-btn').focus({preventScroll:true});syncMusic();
+            };
+            document.getElementById('open-trailer-btn').addEventListener('click', openTrailer);
+            document.getElementById('close-trailer-btn').addEventListener('click', closeTrailer);
+            trailerModal.addEventListener('click', (e) => { if (e.target === trailerModal) closeTrailer(); });
+
+            // Hero Bubble-Break Split Button (Download | Play Online)
+            const splitWrap = document.getElementById('hero-split-wrap');
+            const splitDefault = document.getElementById('hero-split-default');
+            const splitActions = document.getElementById('hero-split-actions');
+            const splitLabel = document.getElementById('hero-split-label');
+            const showSplit = () => { splitDefault.classList.add('hidden'); splitActions.classList.remove('hidden'); };
+            const hideSplit = () => { splitActions.classList.add('hidden'); splitDefault.classList.remove('hidden'); };
+            splitWrap.addEventListener('mouseenter', showSplit);
+            splitWrap.addEventListener('mouseleave', hideSplit);
+            splitDefault.addEventListener('click', showSplit);
+
+            const triggerSplitFeedback = (msg) => {
+                splitLabel.textContent = msg;
+                hideSplit();
+                setTimeout(() => { splitLabel.textContent = 'Download'; }, 2400);
+            };
+            document.getElementById('hero-download-link').addEventListener('click', () => triggerSplitFeedback('Downloading...'));
+            document.getElementById('hero-play-online-btn').addEventListener('click',()=>{
+                if(confirm('Browser demo · You may see occasional flicker. Download the Windows version for smoother gameplay.\n\nOpen the demo?')){
+                    music.pause();location.assign('demo.html');
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (!filmOpen && e.key.toLowerCase() === 'z') toggleDayNight();
+                if (e.key === 'Escape') closeTrailer();
+            });
+
+            // Pointer orbit when in Free Explore mode
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => { if (!isFreeExplore) return; isDragging = true; prevPtr.x = e.clientX; prevPtr.y = e.clientY; });
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging || !isFreeExplore) return;
+                freeSpherical.theta -= (e.clientX - prevPtr.x) * 0.006;
+                freeSpherical.phi = Math.max(0.18, Math.min(Math.PI * 0.48, freeSpherical.phi - (e.clientY - prevPtr.y) * 0.006));
+                prevPtr.x = e.clientX; prevPtr.y = e.clientY;
+            });
+            window.addEventListener('pointerup', () => { isDragging = false; });
+            dom.addEventListener('wheel', (e) => {
+                if (!isFreeExplore) return;
+                e.preventDefault();
+                freeSpherical.radius = Math.max(45, Math.min(480, freeSpherical.radius + e.deltaY * 0.18));
+            }, { passive: false });
+
+            // Reveal story blocks on scroll + lock Dark Mode on Flying Car, Light Mode at 3-Phase Game Flow
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const block = entry.target.querySelector('.story-block');
+                    if (block) block.classList.toggle('in-view', entry.isIntersecting);
+
+                    // Explicitly keep the theme in DARK mode when in the 3D Flying Car section
+                    if (entry.target.id === 'section-car' && entry.isIntersecting) {
+                        setNightMode(true);
+                    }
+
+                    // Switch to Light Mode in the 3-Phase Game Flow section
+                    if (entry.target.id === 'section-flow' && entry.isIntersecting && !hasAutoLightFlow) {
+                        hasAutoLightFlow = true;
+                        setNightMode(false);
+                    }
+                    if (entry.target.id === 'section-hero' && entry.isIntersecting) {
+                        hasAutoLightFlow = false;
+                        setNightMode(true);
+                    }
+                });
+            }, { threshold: 0.25 });
+            document.querySelectorAll('.story-section').forEach(sec => observer.observe(sec));
+        }
+
+        // ============================================================
+        // 5. MAIN ANIMATION LOOP
+        // ============================================================
+        const desiredCamPos = new THREE.Vector3();
+        const desiredCamLook = new THREE.Vector3();
+        const orbitPos = new THREE.Vector3();
+        const orbitLook = new THREE.Vector3(0, 16, 0);
+        const carCamPos = new THREE.Vector3();
+        const carCamLook = new THREE.Vector3();
+        const windEl = document.getElementById('wind-streaks');
+
+        function smoothstep(edge0, edge1, x) {
+            const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+            return t * t * (3 - 2 * t);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(warmed && (document.hidden || filmOpen || (!isFreeExplore && window.scrollY===0 && currentScroll<.001)))return;
+            const dt = Math.min(clock.getDelta(), 0.05);
+            elapsedTime += dt;
+
+            // Smooth Day/Night blend
+            const targetDN = isNightMode ? 1.0 : 0.0;
+            dayNightBlend = THREE.MathUtils.damp(dayNightBlend, targetDN, 2.2, dt);
+            scene.background.lerpColors(dayBg, nightBg, dayNightBlend);
+            scene.fog.color.lerpColors(dayFog, nightFog, dayNightBlend);
+            scene.fog.density = THREE.MathUtils.lerp(0.00058, 0.0009, dayNightBlend);
+            hemiLight.color.lerpColors(dayHemi, nightHemi, dayNightBlend);
+            hemiLight.intensity = THREE.MathUtils.lerp(0.95, 0.52, dayNightBlend);
+            dirLight.color.lerpColors(dayDir, nightDir, dayNightBlend);
+            dirLight.intensity = THREE.MathUtils.lerp(1.38, 0.84, dayNightBlend);
+            starsMesh.material.opacity = dayNightBlend * 0.88;
+            starsMesh.visible = dayNightBlend > 0.05;
+            floatingParticles.visible = dayNightBlend > 0.1;
+            pathLampBulbs.forEach(m => { m.emissiveIntensity = dayNightBlend * 1.6; });
+            towerLightObjects.forEach(({ light }) => { light.intensity = THREE.MathUtils.lerp(0.4, 1.85, dayNightBlend); });
+            carHeadlightBeams.forEach(b => { b.visible = dayNightBlend > 0.25; });
+
+            // Waving tower flags
+            towerFlags.forEach(({ mesh, offset }) => {
+                const pos = mesh.geometry.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+                    pos.setZ(i, Math.sin(elapsedTime * 5.0 + x * 0.8 + offset) * 0.45 * (x / 6));
+                }
+                pos.needsUpdate = true;
+            });
+
+            // Flying car
+            const ct = elapsedTime * 0.25;
+            const cx = 200 * Math.cos(ct), cz = 155 * Math.sin(ct), cy = 44 + Math.sin(elapsedTime * 1.6) * 7.5;
+            carGroup.position.set(cx, cy, cz);
+            const carDirX = -200 * Math.sin(ct);
+            const carDirZ = 155 * Math.cos(ct);
+            carGroup.rotation.y = Math.atan2(carDirX, carDirZ);
+            carGroup.rotation.x = Math.sin(elapsedTime * 3.0) * 0.1;
+            carGroup.rotation.z = Math.cos(elapsedTime * 2.0) * 0.14;
+
+            // Dynamic trailing camera for the Flying Car
+            const dirLen = Math.hypot(carDirX, carDirZ) || 1;
+            const nx = carDirX / dirLen;
+            const nz = carDirZ / dirLen;
+            carCamPos.set(
+                cx - nx * 48 + nz * 18,
+                cy + 16,
+                cz - nz * 48 - nx * 18
+            );
+            carCamLook.set(cx + nx * 14, cy, cz + nz * 14);
+
+            // Golden Snitch & Harry chase
+            const st = elapsedTime * 1.35;
+            const snitchPos = getSnitchPos(st, new THREE.Vector3());
+            snitchGroup.position.copy(snitchPos);
+            snitchGroup.lookAt(getSnitchPos(st + 0.08, new THREE.Vector3()));
+            const flap = Math.sin(elapsedTime * 42) * 0.75;
+            snitchWings[0].rotation.z = flap; snitchWings[1].rotation.z = -flap;
+            const harryPos = getSnitchPos(st - 0.24, new THREE.Vector3()); harryPos.y -= 0.15;
+            harryGroup.position.copy(harryPos); harryGroup.lookAt(snitchPos);
+            const cPos = harryCapeMesh.geometry.attributes.position;
+            for (let i = 0; i < cPos.count; i++) {
+                const z = cPos.getZ(i);
+                cPos.setY(i, Math.sin(elapsedTime * 12 + z * 2.0) * 0.22 * (Math.abs(z) / 3.2));
+            }
+            cPos.needsUpdate = true;
+
+            // Ambient particles & lanterns
+            if (floatingParticles.visible) floatingParticles.rotation.y = elapsedTime * 0.025;
+            floatingLanterns.forEach(l => {
+                l.mesh.visible = dayNightBlend > 0.15;
+                if (l.mesh.visible) l.mesh.position.y = l.baseY + Math.sin(elapsedTime * l.speed + l.offset) * 2.5;
+            });
+            castleMesh.lookAt(camera.position.x, castleMesh.position.y, camera.position.z);
+
+            // Camera Update
+            if (isFreeExplore) {
+                const sp = Math.sin(freeSpherical.phi);
+                camera.position.set(
+                    freeSpherical.radius * sp * Math.sin(freeSpherical.theta),
+                    16 + freeSpherical.radius * Math.cos(freeSpherical.phi),
+                    freeSpherical.radius * sp * Math.cos(freeSpherical.theta)
+                );
+                camera.lookAt(0, 16, 0);
+                camera.fov = THREE.MathUtils.damp(camera.fov, 52, 4, dt);
+                camera.updateProjectionMatrix();
+            } else {
+                const prevScroll = currentScroll;
+                currentScroll = THREE.MathUtils.damp(currentScroll, targetScroll, 4.2, dt);
+                const scrollSpeed = Math.abs(currentScroll - prevScroll) / Math.max(dt, 0.001);
+
+                const targetFov = THREE.MathUtils.clamp(48 + scrollSpeed * 16, 48, 55);
+                camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 5, dt);
+                camera.updateProjectionMatrix();
+                windEl.style.opacity = Math.min(0.85, scrollSpeed * 2.0).toFixed(2);
+
+                mouseParallax.x = THREE.MathUtils.damp(mouseParallax.x, mouseParallax.tx, 3.2, dt);
+                mouseParallax.y = THREE.MathUtils.damp(mouseParallax.y, mouseParallax.ty, 3.2, dt);
+
+                const orbitAngle = 0.72 + currentScroll * Math.PI * 1.6 + elapsedTime * 0.032;
+                const orbitRadius = 215 - Math.sin(Math.min(1, currentScroll * 2.0) * Math.PI) * 52;
+                const orbitHeight = 96 - Math.sin(currentScroll * Math.PI) * 24 + Math.cos(elapsedTime * 0.25) * 4;
+                orbitPos.set(
+                    orbitRadius * Math.cos(orbitAngle) + mouseParallax.x * 6,
+                    orbitHeight - mouseParallax.y * 4,
+                    orbitRadius * Math.sin(orbitAngle)
+                );
+                orbitLook.set(0, 16 + Math.sin(currentScroll * Math.PI) * 6, 0);
+
+                desiredCamPos.copy(orbitPos);
+                desiredCamLook.copy(orbitLook);
+
+                const towersBlend = smoothstep(0.20, 0.27, currentScroll) * (1 - smoothstep(0.32, 0.39, currentScroll));
+                const hoopsBlend  = smoothstep(0.35, 0.42, currentScroll) * (1 - smoothstep(0.47, 0.54, currentScroll));
+                const carBlend    = smoothstep(0.50, 0.57, currentScroll) * (1 - smoothstep(0.62, 0.70, currentScroll));
+
+                if (towersBlend > 0.001) {
+                    desiredCamPos.lerp(towerCamPos, towersBlend);
+                    desiredCamLook.lerp(towerCamLook, towersBlend);
+                }
+                if (hoopsBlend > 0.001) {
+                    desiredCamPos.lerp(hoopCamPos, hoopsBlend);
+                    desiredCamLook.lerp(hoopCamLook, hoopsBlend);
+                }
+                if (carBlend > 0.001) {
+                    desiredCamPos.lerp(carCamPos, carBlend);
+                    desiredCamLook.lerp(carCamLook, carBlend);
+                }
+
+                const dampPos = 1 - Math.exp(-4.5 * dt);
+                camera.position.lerp(desiredCamPos, dampPos);
+                camera.lookAt(desiredCamLook);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        async function boot(){
+            startHeroParticleIntro();
+            initStadium();
+            loaderState.itemsTotal=pendingTextures.length;
+            const [ready]=await Promise.all([Promise.all(pendingTextures),crestReady,document.fonts.ready]);
+            for(const tex of [...ready,...Object.values(textures).filter(t=>t?.isTexture)]){
+                if(renderer.initTexture)renderer.initTexture(tex);
+            }
+            renderer.compile(scene,camera);
+            animate();
+            warmed=true;
+            loaderState.assetsReady=true;
+        }
+        boot().catch(failLoad);
+    </script>
+</body>
+</html>
