@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Nimbus · Prabuddha Bandara</title>
+<meta name="description" content="Explore the flight controls, pursuit AI and OpenGL rendering behind Project Nimbus, a C++ computer graphics project by Prabuddha Bandara.">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:0 5%;background:#081d1a;color:#f5f2dc;font:17px/1.6 system-ui,sans-serif}header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header,footer{padding:24px 0;border-bottom:1px solid #36504a}a{color:inherit;text-underline-offset:5px}small,header,.legend,footer{font:600 12px/1.6 monospace;text-transform:uppercase;letter-spacing:1.4px}small,b{color:#ffcf68}section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:70px 0}h1{font:italic 500 clamp(65px,8.4vw,116px)/.94 Georgia,serif;letter-spacing:-.055em;margin:25px 0}h2{font:normal 30px Georgia,serif;margin:14px 0}p,dd,footer{color:#bed0c8}p{max-width:46ch}.cta{display:inline-block;background:#ffcf68;color:#112723;font-weight:bold;text-decoration:none;padding:13px 23px;border-radius:4px;margin-top:16px}.cta:hover{background:#ffe2a3}figure{margin:0;background:#11362f;border:1px solid #45635a;border-radius:15px;padding:5%}svg{width:100%;display:block}.legend{font-size:11px;letter-spacing:1px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;border-block:1px solid #36504a;padding:38px 0}article a{color:#ffcf68;font:14px monospace}details{padding:22px 0;border-bottom:1px solid #36504a}summary{cursor:pointer;font-weight:bold}dl{display:grid;grid-template-columns:auto 1fr;gap:10px 24px}dt{font-family:monospace;color:#ffcf68}dd{margin:0}@media(max-width:760px){section,.cards{grid-template-columns:1fr;gap:32px;padding:36px 0}header,footer{font-size:10px}h1 br{display:none}h1{font-size:clamp(49px,11vw,82px)}}
+</style>
+<header><span>Prabuddha Bandara</span><a href="https://github.com/Prabuddha-B/project-nimbus">GitHub ↗</a></header>
+<main>
+<section>
+<div><small>CSC3081 &nbsp; / &nbsp; Computer graphics</small>
+<h1>Project <br>Nimbus</h1>
+<p>Chase the Golden Snitch across a 3D Quidditch pitch. This Windows game uses C++, OpenGL and GLUT to turn a stadium model into a pursuit game with momentum, evasive flight and three camera views.</p>
+<a class="cta" href="https://github.com/Prabuddha-B/project-nimbus/tree/master">Explore the source ↗</a></div>
+<figure>
+<figcaption class="legend"><span>Pitch study &nbsp; / &nbsp; 01</span><b>Top view</b></figcaption>
+<svg viewBox="0 0 460 390" role="img" aria-label="Illustrative overhead pitch diagram showing a player approaching a weaving target inside an elliptical boundary.">
+<defs><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#729988" opacity=".18" fill="none"/></pattern></defs>
+<rect width="460" height="390" fill="url(#grid)"/>
+<g transform="rotate(-26 230 195)" fill="none" stroke="#acd3b7">
+<ellipse cx="230" cy="195" rx="233" ry="128" stroke-width="13" stroke-dasharray="2 6" opacity=".43"/>
+<ellipse cx="230" cy="195" rx="211" ry="102" fill="#205444" stroke-width="2"/>
+<path d="M230 93V297M76 126V264M384 126V264" opacity=".6"/>
+<circle cx="230" cy="195" r="42"/><circle cx="230" cy="195" r="4"/>
+<g stroke="#ffcf68" stroke-width="3"><circle cx="51" cy="195" r="9"/><circle cx="55" cy="168" r="6"/><circle cx="55" cy="222" r="6"/><circle cx="409" cy="195" r="9"/><circle cx="405" cy="168" r="6"/><circle cx="405" cy="222" r="6"/></g>
+<path d="M101 219 Q160 261 215 214" stroke="#fffde6" stroke-width="3"/>
+<path d="M203 207L233 201L218 228L215 214Z" fill="#fffde6"/>
+<path d="M140 150C203 103 224 258 277 211S298 134 346 162" stroke="#ffcf68" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="346" cy="162" r="20" stroke="#ffcf68" opacity=".6"/><circle cx="346" cy="162" r="8" fill="#ffcf68" stroke="none"/>
+</g></svg>
+<div class="legend"><span>▲ Player</span><b>● Snitch</b><span>Illustration</span></div>
+</figure>
+</section>
+<div class="cards">
+<article><small>01 / Movement</small><h2>Flight with inertia</h2><p>Acceleration builds with each update. Release the controls and drag slows the player. An ellipse keeps the next move inside the pitch.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Game.cpp">Game.cpp ↗</a></article>
+<article><small>02 / Pursuit</small><h2>A moving target</h2><p>The Snitch steers toward random waypoints and weaves across its path. Get within 15 units and it starts steering away. Close the gap to under 2.5 units to win.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/Snitch.cpp">Snitch.cpp ↗</a></article>
+<article><small>03 / Rendering</small><h2>Inside the stadium</h2><p>Switch from a chase camera to a tactical overhead view, or fly freely around the towers. Night mode changes the lighting across the pitch.</p><a href="https://github.com/Prabuddha-B/project-nimbus/blob/master/main.cpp">main.cpp ↗</a></article>
+</div>
+<details open><summary>Desktop game controls</summary><dl>
+<dt>Enter / R</dt><dd>Start / reset</dd><dt>↑ / ↓</dt><dd>Accelerate / brake and reverse</dd><dt>← / →</dt><dd>Steer</dd><dt>1 / 2 / 3</dt><dd>Free roam / chase / overhead</dd><dt>Z</dt><dd>Toggle day and night</dd>
+</dl></details>
+</main>
+<footer><span>University of Peradeniya · 2026</span><span>Individual coursework</span></footer>
+</html>
